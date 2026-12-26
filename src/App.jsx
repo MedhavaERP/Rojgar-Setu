@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { reduce, load, persist, KEY, me, isWorker, isEmployer, job, findWorkers } from './store.js';
-import { LANGS, HTML_LANG } from './i18n.js';
+import { LANGS, HTML_LANG, isRtl } from './i18n.js';
 import { Ctx, Brand, Ic, useApp } from './ui.jsx';
 import { JobsPage, blank } from './Jobs.jsx';
 import { WorkersPage, PostPage, MyPage, Footer } from './Pages.jsx';
@@ -20,7 +20,7 @@ export default function App() {
   const [visit, setVisit] = useState(0);
 
   useEffect(() => { persist(s); }, [s]);
-  useEffect(() => { document.documentElement.lang = HTML_LANG[s.lang]; }, [s.lang]);
+  useEffect(() => { document.documentElement.lang = HTML_LANG[s.lang]; document.documentElement.dir = isRtl(s.lang) ? 'rtl' : 'ltr'; }, [s.lang]);
   useEffect(() => {
     const sync = (e) => { if (e.key === KEY && e.newValue) act({ type: '@sync', state: load() }); };
     const pop = () => { closing.current = false; depth.current = Math.max(0, depth.current - 1); setStack((x) => x.slice(0, -1)); };

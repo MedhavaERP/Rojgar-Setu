@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { STR, LANGS, ago, pick, t } from './i18n.js';
-import { SECTORS, seed, place } from './data.js';
+import { STR, LANGS, ago, pick, t, nameIn, nameAll, spoken } from './i18n.js';
+import { SECTORS, seed, PLACES, CITIES, AREAS } from './data.js';
 import { reduce, findJobs, findWorkers, rating, canSeePhone, job, jobState, flagged, checkImport, exportCSV, parseCSV, monthly, sectors, sector, me, validGst, payBySector, topMills } from './store.js';
 
 const run = (s, ...acts) => acts.reduce((x, a) => reduce(x, a), s);
@@ -15,6 +15,20 @@ describe('translations', () => {
     }
   });
   it('formats time in each language', () => LANGS.forEach((l) => expect(ago(l.code, 0, 7200e3)).toMatch(/2/)));
+});
+
+describe('names', () => {
+  const own = { gu: /[\u0A80-\u0AFF]/, bn: /[\u0980-\u09FF]/, as: /[\u0980-\u09FF]/, or: /[\u0B00-\u0B7F]/, te: /[\u0C00-\u0C7F]/, ta: /[\u0B80-\u0BFF]/, kn: /[\u0C80-\u0CFF]/, ml: /[\u0D00-\u0D7F]/, pa: /[\u0A00-\u0A7F]/, ur: /[\u0600-\u06FF]/, hi: /[\u0900-\u097F]/, bh: /[\u0900-\u097F]/, mr: /[\u0900-\u097F]/, en: /[A-Za-z]/ };
+  it('every city, state, area, machine and spoken language is in the script of its language', () => {
+    const all = [...Object.keys(PLACES), ...CITIES, ...Object.values(AREAS).flat(), ...SECTORS.flatMap((s) => s.skills)];
+    for (const x of all) expect(nameAll(x).length, x).toBe(LANGS.length);
+    const indic = /[\u0600-\u06FF\u0900-\u0D7F]/g;
+    for (const { code } of LANGS) for (const x of all) {
+      expect(nameIn(code, x), code + x).toMatch(own[code]);
+      if (code !== 'en') for (const ch of nameIn(code, x).match(indic)) expect(own[code].test(ch), `${code} ${x} ${ch}`).toBe(true);
+    }
+    for (const c of ['or', 'as']) for (const l of ['Hindi', 'Bengali', 'Urdu']) expect(spoken(c, l)).toMatch(own[c]);
+  });
 });
 
 describe('hiring', () => {
@@ -113,7 +127,7 @@ describe('found in the audit', () => {
   it('every place and job title can be searched in every language', () => {
     const s = seed();
     for (const { code } of LANGS) for (const j of findJobs(s)) {
-      expect(findJobs(s, { place: place(code, j.area || j.city) }), code + j.id).toContain(j);
+      expect(findJobs(s, { place: nameIn(code, j.area || j.city) }), code + j.id).toContain(j);
       expect(findJobs(s, { q: `${pick(sector(s, j.sector).n, code)} ${t(code, j.level)}` }), code + j.id).toContain(j);
     }
   });

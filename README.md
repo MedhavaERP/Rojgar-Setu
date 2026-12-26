@@ -1,6 +1,6 @@
 # Rojgar Setu · रोज़गार सेतु
 
-Textile job app for karigars and employers, in eight Indian languages. Project rules: [docs/RULE_BOOK.md](docs/RULE_BOOK.md).
+Textile job app for karigars and employers, in fourteen languages. Project rules: [docs/RULE_BOOK.md](docs/RULE_BOOK.md).
 
 ## Run it
 
@@ -23,7 +23,8 @@ In Google Cloud Shell: `bash scripts/deploy.sh PROJECT_ID` gives a 7-day test li
 | File | What it holds |
 |---|---|
 | `src/store.js` | Every rule: who may post, apply, hire, review, see a phone number. All changes go through `reduce`. |
-| `src/text.js` | All text, one line per string in eight languages |
+| `src/text.js` | All text, one line per string in fourteen languages |
+| `src/names.js` | Cities, states, areas and machine names in every language |
 | `src/data.js` | Work types, places, sample data |
 | `src/tokens.js`, `src/style.css` | Brand colours and layout |
 | `src/App.jsx`, `Jobs.jsx`, `Pages.jsx`, `Modals.jsx`, `Admin.jsx` | Screens |

@@ -1,14 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { t as tr, money, LOCALE, pick, ago } from './i18n.js';
+import { t as tr, money, LOCALE, pick, ago, nameIn, spoken, isRtl } from './i18n.js';
 import { sector, monthly, rating, user, places } from './store.js';
-import { place, PLACES } from './data.js';
+import { PLACES } from './data.js';
 import { dye } from './Swatch.jsx';
 import { Users, Store, Factory, Inbox, Flag, BadgeCheck, Layers, Upload, Zap, Globe, Settings, UserRound, BriefcaseBusiness, Plus, Wallet, MapPin, Clock, Search, ShieldCheck, MessageCircle, HandCoins, Scale, Pencil, Phone, Lock, Languages, TriangleAlert, CircleCheck, Info, Smartphone, Square, Volume2, Mic as MicIcon, X, Bookmark, Check, Star, ArrowLeft, ArrowRight, House, CalendarDays, Timer, FileText, SlidersHorizontal, LogOut } from 'lucide-react';
-
-const CODES = { Hindi: 'hi', Bengali: 'bn', Bhojpuri: 'bho', Assamese: 'as', Odia: 'or', Gujarati: 'gu', Marathi: 'mr', Urdu: 'ur', Telugu: 'te', Tamil: 'ta' };
-function langName(name, lang) {
-  try { return (CODES[name] && new Intl.DisplayNames([LOCALE[lang]], { type: 'language', fallback: 'none' }).of(CODES[name])) || name; } catch { return name; }
-}
 
 export const Ctx = createContext(null);
 export function useApp() {
@@ -19,8 +14,9 @@ export function useApp() {
   return {
     ...x, lang, t, secName,
     title: (j, l = lang) => `${j.sector === 'cad' && j.level === 'designer' ? 'CAD' : pick(sector(x.s, j.sector).n, l)} ${tr(l, j.level)}`, // not "CAD design designer"
-    speaks: (w) => w.langs.map((n) => langName(n, lang)).join(', '),
-    where: (o) => [place(lang, o.area), place(lang, o.city)].filter(Boolean).join(', '),
+    speaks: (w) => w.langs.map((n) => spoken(lang, n)).join(', '),
+    where: (o) => [nameIn(lang, o.area), nameIn(lang, o.city)].filter(Boolean).join(', '),
+    skill: (x_) => nameIn(lang, x_),
     when: (ts) => ago(lang, ts),
     needs: (j) => (j.exp ? `${j.exp}+ ${t('years')}` : t('fresher')),
   };
@@ -55,9 +51,10 @@ export function Stars({ id }) {
 export const Verified = ({ u }) => { const { t } = useApp(); return u?.verified ? <span className="ok"><Ic n="BadgeCheck" /> {t('verified')}</span> : null; };
 
 export function Wage({ x }) {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   if (!x.wage) return null;
-  return <span className="wage"><b>{money(x.wage)}</b> / {t(x.per)}{x.per === 'day' && <small> ({t('perMonthEst', { x: money(monthly(x)) })})</small>}</span>;
+  const month = isRtl(lang) ? `\u2066${money(monthly(x))}\u2069` : money(monthly(x)); // keeps ₹ in front in right-to-left text
+  return <span className="wage"><b>{money(x.wage)}</b> / {t(x.per)}{x.per === 'day' && <small> ({t('perMonthEst', { x: month })})</small>}</span>;
 }
 
 /* Every pop-up. Esc, the backdrop and the phone's back button all close it. */
@@ -82,7 +79,7 @@ export const onEnter = (fn) => (e) => { if (e.key === 'Enter' && e.target.tagNam
 
 export function CitySelect({ value, onChange }) {
   const { t, lang } = useApp();
-  return <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('city')}>{Object.entries(PLACES).map(([st, cs]) => <optgroup key={st} label={st}>{cs.map((c) => <option key={c} value={c}>{place(lang, c)}</option>)}</optgroup>)}</select>;
+  return <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('city')}>{Object.entries(PLACES).map(([st, cs]) => <optgroup key={st} label={nameIn(lang, st)}>{cs.map((c) => <option key={c} value={c}>{nameIn(lang, c)}</option>)}</optgroup>)}</select>;
 }
 export function WageInput({ f, set, id }) {
   const { t } = useApp();

@@ -115,7 +115,7 @@ function Reviews({ id }) {
 const Facts = ({ rows }) => <dl>{rows.filter((r) => r[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 
 function JobModal({ id }) {
-  const { s, u, t, act, open, close, toast, title, where, when, needs } = useApp();
+  const { s, u, t, act, open, close, toast, title, where, when, needs, skill } = useApp();
   const text = useJobText();
   const j = job(s, id), boss = user(s, j.by), state = jobState(s, j);
   const app = u && s.apps.find((a) => a.job === id && a.worker === u.id);
@@ -133,7 +133,7 @@ function JobModal({ id }) {
       <div className="paybox"><Wage x={j} />{j.per === 'day' && <small>{t('estNote')}</small>}</div>
       <div className="row"><Listen text={text(j).join('. ')} /><a className="btn outline" href={waLink(`*${title(j)}*\n${text(j).slice(1).join('\n')}\n\n${t('appName')}`)} target="_blank" rel="noreferrer"><Ic n="MessageCircle" /> {t('share')}</a></div>
       <Facts rows={[[t('workMode'), t(j.type)], [t('area'), where(j)], [t('experience'), needs(j)], [t('workersNeeded'), state === 'open' ? t('left', { x: places(s, j) }) : t(state)], [t('shiftTiming'), j.shifts.map((x) => t(x)).join(', ')], [t('latest'), when(j.at)]]} />
-      {j.skills?.length > 0 && <section><h3>{t('requiredSkills')}</h3><div className="chips small">{j.skills.map((x) => <Tag key={x}>{x}</Tag>)}</div></section>}
+      {j.skills?.length > 0 && <section><h3>{t('requiredSkills')}</h3><div className="chips small">{j.skills.map((x) => <Tag key={x}>{skill(x)}</Tag>)}</div></section>}
       {j.perks.length > 0 && <section><h3>{t('offers')}</h3><div className="chips small">{j.perks.map((x) => <Tag key={x} tone="good"><Ic n="Check" /> {t(x)}</Tag>)}</div></section>}
       {j.note && <p>{j.note}</p>}
       <Reviews id={boss.id} />
@@ -143,13 +143,13 @@ function JobModal({ id }) {
 }
 
 function WorkerModal({ id }) {
-  const { s, u, t, open, close, secName, where, speaks } = useApp();
+  const { s, u, t, open, close, secName, where, speaks, skill } = useApp();
   const w = user(s, id), mill = isEmployer(u);
   return (
     <Modal title={w.name} onClose={close} foot={!isWorker(u) && <><Btn kind="primary" onClick={() => open(mill ? { k: 'offer', id } : { k: 'auth', tab: 'employer', next: { k: 'offer', id } })}>{t('offerJob')}</Btn><Contact owner={w} message={`${t('appName')}: ${w.name}`} /></>}>
       <p className="co"><Tag tone={w.available ? 'good' : 'hot'}><i className="blob" />{t(w.available ? 'freeNow' : 'busy')}</Tag> <Verified u={w} /> <Stars id={id} /></p>
       <div className="paybox"><Wage x={w} /></div>
-      <Facts rows={[[t('work'), secName(w.sector)], [t('experience'), `${w.exp} ${t('years')}`], [t('area'), where(w)], [t('speaks'), speaks(w)], [t('skills'), w.skills.join(', ')], [t('mobile'), u && canSeePhone(s, u.id, id) && w.phone ? '+91 ' + w.phone : '']]} />
+      <Facts rows={[[t('work'), secName(w.sector)], [t('experience'), `${w.exp} ${t('years')}`], [t('area'), where(w)], [t('speaks'), speaks(w)], [t('skills'), w.skills.map(skill).join(', ')], [t('mobile'), u && canSeePhone(s, u.id, id) && w.phone ? '+91 ' + w.phone : '']]} />
       <Reviews id={id} />
       {mill && <Btn kind="plain" onClick={() => open({ k: 'report', id })}><Ic n="Flag" /> {t('report')}</Btn>}
     </Modal>

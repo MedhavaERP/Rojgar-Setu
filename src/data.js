@@ -1,24 +1,24 @@
-// Names: [English, Hindi, Gujarati, Bengali, Odia, Bhojpuri, Assamese, Marathi]
+// Names: [English, Hindi, Gujarati, Bengali, Odia, Bhojpuri, Assamese, Marathi, Telugu, Tamil, Kannada, Malayalam, Punjabi, Urdu]
 export const SECTORS = [
-  { id: 'mill', n: ['Mill printing', 'मिल प्रिंटिंग', 'મિલ પ્રિન્ટિંગ', 'মিল প্রিন্টিং', 'ମିଲ୍ ପ୍ରିଣ୍ଟିଂ', 'मिल प्रिंटिंग', 'মিল প্ৰিণ্টিং', 'मिल प्रिंटिंग'],
+  { id: 'mill', n: ['Mill printing', 'मिल प्रिंटिंग', 'મિલ પ્રિન્ટિંગ', 'মিল প্রিন্টিং', 'ମିଲ୍ ପ୍ରିଣ୍ଟିଂ', 'मिल प्रिंटिंग', 'মিল প্ৰিণ্টিং', 'मिल प्रिंटिंग', 'మిల్ ప్రింటింగ్', 'மில் பிரிண்டிங்', 'ಮಿಲ್ ಪ್ರಿಂಟಿಂಗ್', 'മിൽ പ്രിന്റിംഗ്', 'ਮਿੱਲ ਪ੍ਰਿੰਟਿੰਗ', 'مل پرنٹنگ'],
     skills: ['Rotary', 'Flat bed', 'Colour kitchen', 'Screen setup'] },
-  { id: 'embroidery', n: ['Embroidery', 'कढ़ाई', 'ભરતકામ', 'এমব্রয়ডারি', 'ଏମ୍ବ୍ରୋଡରୀ', 'कढ़ाई', 'এম্ব্ৰইডাৰী', 'भरतकाम'],
+  { id: 'embroidery', n: ['Embroidery', 'कढ़ाई', 'ભરતકામ', 'এমব্রয়ডারি', 'ଏମ୍ବ୍ରୋଡରୀ', 'कढ़ाई', 'এম্ব্ৰইডাৰী', 'भरतकाम', 'ఎంబ్రాయిడరీ', 'எம்பிராய்டரி', 'ಕಸೂತಿ', 'എംബ്രോയ്ഡറി', 'ਕਢਾਈ', 'کڑھائی'],
     skills: ['Schiffli', 'Multi-head', 'Sequence', 'Zari'] },
-  { id: 'stitching', n: ['Stitching', 'सिलाई', 'સિલાઈ', 'সেলাই', 'ସିଲେଇ', 'सिलाई', 'চিলাই', 'शिलाई'],
+  { id: 'stitching', n: ['Stitching', 'सिलाई', 'સિલાઈ', 'সেলাই', 'ସିଲେଇ', 'सिलाई', 'চিলাই', 'शिलाई', 'కుట్టు పని', 'தையல்', 'ಹೊಲಿಗೆ', 'തയ്യൽ', 'ਸਿਲਾਈ', 'سلائی'],
     skills: ['Overlock', 'Pattern cutting', 'Lehenga', 'Kurti'] },
-  { id: 'weaving', n: ['Weaving', 'बुनाई', 'વણાટ', 'বুনন', 'ବୁଣାକାମ', 'बुनाई', 'বোৱা কাম', 'विणकाम'],
+  { id: 'weaving', n: ['Weaving', 'बुनाई', 'વણાટ', 'বুনন', 'ବୁଣାକାମ', 'बुनाई', 'বোৱা কাম', 'विणकाम', 'నేత', 'நெசவு', 'ನೇಯ್ಗೆ', 'നെയ്ത്ത്', 'ਬੁਣਾਈ', 'بنائی'],
     skills: ['Rapier', 'Airjet', 'Jacquard', 'Dobby'] },
-  { id: 'digital', n: ['Digital print', 'डिजिटल प्रिंट', 'ડિજિટલ પ્રિન્ટ', 'ডিজিটাল প্রিন্ট', 'ଡିଜିଟାଲ ପ୍ରିଣ୍ଟ', 'डिजिटल प्रिंट', 'ডিজিটেল প্ৰিণ্ট', 'डिजिटल प्रिंट'],
+  { id: 'digital', n: ['Digital print', 'डिजिटल प्रिंट', 'ડિજિટલ પ્રિન્ટ', 'ডিজিটাল প্রিন্ট', 'ଡିଜିଟାଲ ପ୍ରିଣ୍ଟ', 'डिजिटल प्रिंट', 'ডিজিটেল প্ৰিণ্ট', 'डिजिटल प्रिंट', 'డిజిటల్ ప్రింట్', 'டிஜிட்டல் பிரிண்ட்', 'ಡಿಜಿಟಲ್ ಪ್ರಿಂಟ್', 'ഡിജിറ്റൽ പ്രിന്റ്', 'ਡਿਜੀਟਲ ਪ੍ਰਿੰਟ', 'ڈیجیٹل پرنٹ'],
     skills: ['Mimaki', 'Epson', 'Sublimation', 'RIP software'] },
-  { id: 'foil', n: ['Foil print', 'फॉइल प्रिंट', 'ફૉઇલ પ્રિન્ટ', 'ফয়েল প্রিন্ট', 'ଫଏଲ୍ ପ୍ରିଣ୍ଟ', 'फॉइल प्रिंट', 'ফইল প্ৰিণ্ট', 'फॉइल प्रिंट'],
+  { id: 'foil', n: ['Foil print', 'फॉइल प्रिंट', 'ફૉઇલ પ્રિન્ટ', 'ফয়েল প্রিন্ট', 'ଫଏଲ୍ ପ୍ରିଣ୍ଟ', 'फॉइल प्रिंट', 'ফইল প্ৰিণ্ট', 'फॉइल प्रिंट', 'ఫాయిల్ ప్రింట్', 'ஃபாயில் பிரிண்ட்', 'ಫಾಯಿಲ್ ಪ್ರಿಂಟ್', 'ഫോയിൽ പ്രിന്റ്', 'ਫੋਇਲ ਪ੍ਰਿੰਟ', 'فوائل پرنٹ'],
     skills: ['Hot stamping', 'Glitter', 'Heat transfer'] },
-  { id: 'dyeing', n: ['Dyeing', 'रंगाई', 'રંગાઈ', 'রং করা', 'ରଙ୍ଗ କାମ', 'रंगाई', 'ৰং কৰা', 'रंगाई'],
+  { id: 'dyeing', n: ['Dyeing', 'रंगाई', 'રંગાઈ', 'রং করা', 'ରଙ୍ଗ କାମ', 'रंगाई', 'ৰং কৰা', 'रंगाई', 'అద్దకం', 'சாயமிடுதல்', 'ಬಣ್ಣ ಹಾಕುವಿಕೆ', 'ഡൈയിംഗ്', 'ਰੰਗਾਈ', 'رنگائی'],
     skills: ['Reactive dyes', 'Pigment', 'Lab dip', 'Jigger'] },
-  { id: 'handwork', n: ['Handwork', 'हाथ का काम', 'હાથકામ', 'হাতের কাজ', 'ହାତ କାମ', 'हाथ के काम', 'হাতৰ কাম', 'हस्तकला'],
+  { id: 'handwork', n: ['Handwork', 'हाथ का काम', 'હાથકામ', 'হাতের কাজ', 'ହାତ କାମ', 'हाथ के काम', 'হাতৰ কাম', 'हस्तकला', 'చేతి పని', 'கைவேலை', 'ಕೈ ಕೆಲಸ', 'കൈപ്പണി', 'ਹੱਥ ਦਾ ਕੰਮ', 'ہاتھ کا کام'],
     skills: ['Zardozi', 'Aari', 'Khatli', 'Stone work'] },
-  { id: 'yarn', n: ['Yarn', 'धागा', 'યાર્ન', 'সুতা', 'ସୂତା', 'धागा', 'সূতা', 'सूत'],
+  { id: 'yarn', n: ['Yarn', 'धागा', 'યાર્ન', 'সুতা', 'ସୂତା', 'धागा', 'সূতা', 'सूत', 'నూలు', 'நூல்', 'ನೂಲು', 'നൂൽ', 'ਧਾਗਾ', 'دھاگہ'],
     skills: ['Warping', 'Winding', 'Twisting', 'Spinning'] },
-  { id: 'cad', n: ['CAD design', 'CAD डिज़ाइन', 'CAD ડિઝાઇન', 'CAD ডিজাইন', 'CAD ଡିଜାଇନ୍', 'CAD डिज़ाइन', 'CAD ডিজাইন', 'CAD डिझाइन'],
+  { id: 'cad', n: ['CAD design', 'CAD डिज़ाइन', 'CAD ડિઝાઇન', 'CAD ডিজাইন', 'CAD ଡିଜାଇନ୍', 'CAD डिज़ाइन', 'CAD ডিজাইন', 'CAD डिझाइन', 'CAD డిజైన్', 'CAD டிசைன்', 'CAD ಡಿಸೈನ್', 'CAD ഡിസൈൻ', 'CAD ਡਿਜ਼ਾਈਨ', 'CAD ڈیزائن'],
     skills: ['Photoshop', 'CorelDRAW', 'NedGraphics'] },
 ];
 export const LEVELS = ['helper', 'operator', 'artisan', 'master', 'supervisor', 'matcher', 'designer'];
@@ -49,26 +49,6 @@ export const PLACES = {
 };
 export const CITIES = Object.values(PLACES).flat();
 export const AREAS = { Surat: ['Udhna', 'Katargam', 'Ring Road', 'Sachin GIDC', 'Pandesara', 'Limbayat', 'Sagrampura', 'Varachha'] };
-
-// Local-script names for the places that matter most; anything else shows as typed.
-const PLACE_NAMES = {
-  Surat: ['सूरत', 'સુરત', 'সুরাট', 'ସୁରଟ'], Ahmedabad: ['अहमदाबाद', 'અમદાવાદ', 'আহমেদাবাদ', 'ଅହମଦାବାଦ'],
-  Bhiwandi: ['भिवंडी', 'ભિવંડી', 'ভিওয়ান্ডি', 'ଭିୱାଣ୍ଡି'], Mumbai: ['मुंबई', 'મુંબઈ', 'মুম্বাই', 'ମୁମ୍ବାଇ'],
-  Tiruppur: ['तिरुप्पुर', 'તિરુપુર', 'তিরুপুর', 'ତିରୁପୁର'], Kolkata: ['कोलकाता', 'કોલકાતા', 'কলকাতা', 'କୋଲକାତା'],
-  Patna: ['पटना', 'પટના', 'পাটনা', 'ପାଟନା'], Bhubaneswar: ['भुवनेश्वर', 'ભુવનેશ્વર', 'ভুবনেশ্বর', 'ଭୁବନେଶ୍ୱର'],
-  Varanasi: ['वाराणसी', 'વારાણસી', 'বারাণসী', 'ବାରାଣସୀ'], 'New Delhi': ['नई दिल्ली', 'નવી દિલ્હી', 'নয়া দিল্লি', 'ନୂଆଦିଲ୍ଲୀ'],
-  Katargam: ['कतारगाम', 'કતારગામ', 'কাতারগাম', 'କତାରଗାମ'], 'Ring Road': ['रिंग रोड', 'રિંગ રોડ', 'রিং রোড', 'ରିଙ୍ଗ ରୋଡ୍'],
-  Udhna: ['उधना', 'ઉધના', 'উধনা', 'ଉଧନା'], 'Sachin GIDC': ['सचिन GIDC', 'સચિન GIDC', 'সচিন GIDC', 'ସଚିନ୍ GIDC'],
-  Pandesara: ['पांडेसरा', 'પાંડેસરા', 'পান্ডেসরা', 'ପାଣ୍ଡେସରା'], Sagrampura: ['सगरामपुरा', 'સગરામપુરા', 'সাগরামপুরা', 'ସଗରାମପୁରା'],
-  Varachha: ['वराछा', 'વરાછા', 'ভারাছা', 'ବରାଛା'], Limbayat: ['लिंबायत', 'લિંબાયત', 'লিম্বায়ত', 'ଲିମ୍ବାୟତ'],
-};
-export const placeAll = (p) => [p, ...(PLACE_NAMES[p] || [])];
-const PLACE_LANG = { en: 0, hi: 1, bh: 1, mr: 1, gu: 2, bn: 3, as: 3, or: 4 };
-export const place = (lang, p) => {
-  if (!p) return '';
-  const name = placeAll(p)[PLACE_LANG[lang]] || p;
-  return lang === 'as' ? name.replaceAll('র', 'ৰ') : name; // Assamese writes ra differently from Bengali
-};
 
 const H = 3600e3, D = 24 * H;
 

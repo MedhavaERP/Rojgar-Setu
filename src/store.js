@@ -1,5 +1,5 @@
-import { SECTORS, seed, placeAll } from './data.js';
-import { STR } from './i18n.js';
+import { SECTORS, seed } from './data.js';
+import { STR, nameAll } from './i18n.js';
 
 export const KEY = 'rojgar-setu';
 export const DAYS = 26; // working days used for the monthly estimate
@@ -55,8 +55,8 @@ export function findJobs(s, f = {}) {
     if (f.type && j.type !== f.type) return false;
     if (f.urgent && !j.urgent) return false;
     if (f.exp && !EXP[f.exp](j.exp)) return false;
-    if (f.place && !hit(f.place, [...placeAll(j.area), ...placeAll(j.city)])) return false;
-    return !f.q || hit(f.q, [user(s, j.by)?.name, ...sector(s, j.sector).n, ...(STR[j.level] || []), ...(j.skills || []), ...placeAll(j.area), ...placeAll(j.city)]);
+    if (f.place && !hit(f.place, [...nameAll(j.area), ...nameAll(j.city)])) return false;
+    return !f.q || hit(f.q, [user(s, j.by)?.name, ...sector(s, j.sector).n, ...(STR[j.level] || []), ...(j.skills || []).flatMap(nameAll), ...nameAll(j.area), ...nameAll(j.city)]);
   });
   if (f.sort === 'highest') return list.sort((a, b) => (monthly(b) ?? -1) - (monthly(a) ?? -1));
   if (f.sort === 'latest') return list.sort((a, b) => b.at - a.at);
@@ -77,7 +77,7 @@ export function findWorkers(s, f = {}) {
     if (f.city && u.city !== f.city) return false;
     if (f.sector && u.sector !== f.sector) return false;
     if (f.free && !u.available) return false;
-    return !f.q || hit(f.q, [u.name, ...u.skills, ...sector(s, u.sector).n, ...placeAll(u.area), ...placeAll(u.city)]);
+    return !f.q || hit(f.q, [u.name, ...u.skills.flatMap(nameAll), ...sector(s, u.sector).n, ...nameAll(u.area), ...nameAll(u.city)]);
   }).sort((a, b) => b.available - a.available || (rating(s, b.id)?.avg || 0) - (rating(s, a.id)?.avg || 0));
 }
 

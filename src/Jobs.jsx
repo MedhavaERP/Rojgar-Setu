@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { useApp, Ic, Btn, Tag, Chip, Stars, Verified, Wage, Empty, Mic, useJobText, waLink, onEnter } from './ui.jsx';
 import { findJobs, findWorkers, payBySector, topMills, sectors, sector, user, job, places, jobState, isLive, isWorker, isEmployer, monthly } from './store.js';
-import { TYPES, place, placeAll } from './data.js';
+import { TYPES } from './data.js';
 import Swatch from './Swatch.jsx';
 import Bridge from './Bridge.jsx';
-import { money } from './i18n.js';
+import { money, nameIn, nameAll } from './i18n.js';
 
 export const blank = { q: '', exp: '', place: '', sector: '', type: '', urgent: false, by: '', sort: 'relevance', view: 'all' };
 
 export const Status = ({ of }) => { const { t } = useApp(); const no = ['rejected', 'declined', 'withdrawn'].includes(of); return <Tag tone={no ? '' : 'good'}>{no ? '' : <Ic n="Check" />}{t(of)}</Tag>; };
 
 export function JobCard({ j, children }) {
-  const { s, u, t, act, open, toast, title, where, when, needs, lang } = useApp();
+  const { s, u, t, act, open, toast, title, where, when, needs, lang, skill } = useApp();
   const boss = user(s, j.by), state = jobState(s, j);
   const saved = u && s.saved[u.id]?.includes(j.id);
   const app = u && s.apps.find((a) => a.job === j.id && a.worker === u.id);
@@ -28,7 +28,7 @@ export function JobCard({ j, children }) {
         {!isEmployer(u) && <button type="button" className={`star ${saved ? 'on' : ''}`} aria-pressed={!!saved} aria-label={t('saveJob')} title={t('saveJob')} onClick={() => { if (!u) return open({ k: 'auth', tab: 'worker', then: { type: 'save', id: j.id } }); act({ type: 'save', id: j.id }); toast(t(saved ? 'unsaved' : 'saved')); }}><Ic n="Bookmark" fill={saved} /></button>}
       </div>
       <div className="facts"><Wage x={j} /><span><Ic n="BriefcaseBusiness" /> {needs(j)}</span><span><Ic n="MapPin" /> {where(j)}</span></div>
-      <div className="chips small"><Tag tone="blue">{t(j.type)}</Tag>{j.perks.slice(0, 3).map((p) => <Tag key={p} tone="good">{t(p)}</Tag>)}{(j.skills || []).map((x) => <Tag key={x}>{x}</Tag>)}</div>
+      <div className="chips small"><Tag tone="blue">{t(j.type)}</Tag>{j.perks.slice(0, 3).map((p) => <Tag key={p} tone="good">{t(p)}</Tag>)}{(j.skills || []).map((x) => <Tag key={x}>{skill(x)}</Tag>)}</div>
       <div className="foot">
         <span><Ic n="Clock" /> {when(j.at)} • <Ic n="Users" /> {state === 'open' ? t('left', { x: places(s, j) }) : t(state)}</span>
         {children || (isEmployer(u) ? <Btn onClick={() => open({ k: 'job', id: j.id })}>{t('viewDetails')}</Btn>
@@ -76,7 +76,7 @@ function Filters() {
       <h3>{t('department')}</h3>
       {sectors(s).map((x) => <label key={x.id} className="check"><input type="checkbox" checked={f.sector === x.id} onChange={() => flip('sector', x.id)} /><Swatch sector={x} className="mini" /> {secName(x.id)}<i>{live.filter((j) => j.sector === x.id).length}</i></label>)}
       <h3>{t('suratLocations')}</h3>
-      <div className="chips small">{hubs.map((h) => <Chip key={h} on={placeAll(h).includes(f.place) || f.place === place(lang, h)} onClick={() => flip('place', place(lang, h))}>{place(lang, h)}</Chip>)}</div>
+      <div className="chips small">{hubs.map((h) => <Chip key={h} on={nameAll(h).includes(f.place) || f.place === nameIn(lang, h)} onClick={() => flip('place', nameIn(lang, h))}>{nameIn(lang, h)}</Chip>)}</div>
       <Btn onClick={() => setF(blank)}>{t('clearAll')}</Btn>
     </>
   );
