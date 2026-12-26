@@ -184,3 +184,6 @@ h1, h2, h3 { font-weight: 720; letter-spacing: -.01em; } h2 { font-size: 24px; }
 @media (max-width: 1500px) { :lang(kok) :is(.admin-link span, .divider) { display: none; } :lang(kok) .top nav { margin-inline-start: 18px; } :lang(ta) .top nav { gap: 8px; } :lang(ta) :is(.top nav button, .pill) { font-size: 14px; } }
 @media (max-width: 1200px) { :lang(ta) .top nav button { font-size: 13px; } }
 .hero h1, .strip h2 { color: var(--text-dark); }
+@media (min-width: 1201px) and (max-width: 1500px) { :is(:lang(mr), :lang(kok), :lang(ml)) .top nav { gap: 12px; } :is(:lang(mr), :lang(kok), :lang(ml)) .pill { padding-inline: 10px; } :lang(mr) .divider { margin: 0 8px; } }
+@media (min-width: 1201px) and (max-width: 1500px) { .divider { margin: 0 12px; } .top nav { gap: 14px; } .right { gap: 7px; } .pill { padding-inline: 11px; } .pill.me span { max-width: 92px; } }
+@media (max-width: 400px) { :is(:lang(bn), :lang(or), :lang(ta)) .pill { padding-inline: 6px; font-size: 13.5px; } :is(:lang(bn), :lang(or), :lang(ta)) .lang select { max-width: 70px; } }
