@@ -181,7 +181,7 @@ export function reduce(s, a, now = Date.now()) {
     case 'answerType': {
       const q = byId(s.typeRequests, a.id);
       if (q?.status !== 'pending') return s;
-      const dupe = sectors(s).some((x) => x.n.some((n) => norm(n) === norm(q.text)));
+      const dupe = sectors(s).some((x) => x.n.some((n) => n && norm(n) === norm(q.text)));
       const types = a.ok && !dupe ? [...s.types, { id: 't-' + q.id, n: [q.text], skills: [] }] : s.types;
       return { ...s, types, typeRequests: patch(s.typeRequests, a.id, { status: a.ok ? 'approved' : 'rejected' }) };
     }

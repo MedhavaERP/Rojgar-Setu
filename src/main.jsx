@@ -10,6 +10,8 @@ import '@fontsource-variable/anek-kannada';
 import '@fontsource-variable/anek-malayalam';
 import '@fontsource-variable/anek-gurmukhi';
 import '@fontsource-variable/noto-sans-arabic';
+import '@fontsource/noto-sans-ol-chiki/ol-chiki-500.css';
+import '@fontsource/noto-sans-ol-chiki/ol-chiki-700.css';
 import './tokens.js';
 import './style.css';
 import App from './App.jsx';

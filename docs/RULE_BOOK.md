@@ -40,10 +40,11 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - Height 72px. Brand kabhi na toote aur na kate.
 - Order: logo + naam, जॉब्स, कारीगर डायरेक्टरी (ginti), आज के तुरंत काम. Right: bhasha, एडमिन, लॉगिन / रजिस्टर, काम पोस्ट करें.
 - Jagah kam ho to pehle एडमिन sirf icon, phir रजिस्टर login box ke andar, 1100px se neeche bottom bar. Bengali aur Odia mein ye pehle hota hai.
-- Har badlav ke baad 1366, 1280, 1180, 1024, 768, 390 aur 360px par sabhi 14 bhashaon mein dekho.
+- Har badlav ke baad 1366, 1280, 1180, 1024, 768, 390 aur 360px par sabhi 18 bhashaon mein dekho.
 
 ## 4. Bhasha
-- 14 bhashayein: hi, gu, bn, en, mr, te, ta, kn, ml, pa, or, as, bh, ur. Default hi.
+- 18 bhashayein: hi, gu, bn, en, mr, te, ta, kn, ml, pa, or, as, bh, ur, mai, raj, kok, sat. Default hi.
+- Santali abhi **beta**: jahan pakka anuvaad nahi (`null`), wahan Hindi dikhti hai. Suraksha ya paise wali baat andaze se kabhi anuvaad mat karo.
 - Screen ka har text `src/text.js` mein, aur shahar, rajya, ilaake, machine ke naam `src/names.js` mein. Dono mein bhashaon ka kram ek hi hai. Test ek bhi kami pakad leta hai.
 - Machine ke naam ka matlab mat badlo, sirf lipi (Schiffli = शिफली).
 - Mil aur logon ke naam jaise likhe gaye waise hi rahein.
@@ -92,7 +93,7 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - Stage 1 mein website Google search mein nahi aani chahiye (`noindex`), kyunki kaam sample hain. Stage 2 mein hatayein.
 
 ## 8A. Live se pehle jaanch
-- `npm test`, poora flow (register, post, apply, hire, review, admin), 14 bhashaein, 360 se 1366px, offline, double-tap, back button, kharab saved data.
+- `npm test`, poora flow (register, post, apply, hire, review, admin), 18 bhashaein, 360 se 1366px, offline, double-tap, back button, kharab saved data.
 - Contrast aur keyboard (axe) mein koi serious galti nahi.
 - Jo baat Stage 1 mein sach nahi hai wo mat likho (jaise "sabko turant dikhega").
 
@@ -115,6 +116,7 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - 2026-12-26: Kaam karne ka tareeka tay hua (section 0A). Play Store app par baat shuru; sawal pooche gaye, kaam "go ahead" ke baad.
 - 2026-12-26: Admin sirf malik, login Google, Play Store Stage 2 ke baad malik ke naam par. Plan section 11 mein likha gaya.
 - 2026-12-26: 6 nayi bhashayein jodi (te, ta, kn, ml, pa, ur), kul 14. Shahar, machine aur bhasha ke naam bhi har bhasha mein.
+- 2026-12-26: Maithili, Rajasthani, Konkani aur Santali (beta) jodi, kul 18.
 
 ## 11. Action plan: Stage 2 aur Play Store
 Har charan ke ant mein **ruko**: malik ka "go ahead" mile tabhi agla charan. Abhi sirf plan likha hai, kuchh bana nahi hai.
