@@ -37,7 +37,8 @@ export function canSeePhone(s, viewerId, ownerId) {
     || s.apps.some((a) => a.status === 'hired' && a.worker === ownerId && job(s, a.job)?.by === viewerId);
 }
 
-const norm = (x) => x.toLowerCase().normalize('NFC');
+// Assamese and Bengali write ra with different letters; search treats them as one.
+const norm = (x) => x.toLowerCase().normalize('NFC').replaceAll('ৰ', 'র');
 const hit = (q, words) => {
   const text = norm(words.filter(Boolean).join(' '));
   return norm(q).split(/\s+/).filter(Boolean).every((w) => text.includes(w));
@@ -92,13 +93,16 @@ export function flagged(s) {
 export const validPhone = (p) => /^[6-9]\d{9}$/.test(p);
 export const validGst = (g) => /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g);
 
+export const MAX = { wage: 1000000, n: 1000, exp: 60 };
+const okJob = (j) => j.wage > 0 && j.wage <= MAX.wage && j.n >= 1 && j.n <= MAX.n && j.exp >= 0 && j.exp <= MAX.exp;
+
 /* ── Reducer: every change to the app goes through here ── */
 const patch = (list, id, p) => list.map((x) => (x.id === id ? { ...x, ...p } : x));
 
 export function reduce(s, a, now = Date.now()) {
   const id = () => 'n' + (s.seq + 1);
   const next = (o) => ({ ...s, seq: s.seq + 1, ...o });
-  const who = me(s);
+  const found = me(s), who = found?.suspended ? undefined : found; // a suspended account cannot do anything
   switch (a.type) {
     case 'lang': return { ...s, lang: a.lang };
     case 'login': return user(s, a.id) && !user(s, a.id).suspended ? { ...s, me: a.id } : s;
@@ -116,14 +120,14 @@ export function reduce(s, a, now = Date.now()) {
       return who ? { ...s, users: patch(s.users, who.id, { name, city, area, sector: sec, exp, skills, wage, per, available, private: priv }) } : s;
     }
     case 'postJob': {
-      if (!isEmployer(who) || !(a.job.wage > 0) || !(a.job.n > 0)) return s;
+      if (!isEmployer(who) || !okJob(a.job)) return s;
       return next({ jobs: [{ note: '', ...a.job, id: id(), by: who.id, closed: false, at: now }, ...s.jobs] });
     }
     case 'editJob': {
       const j = job(s, a.id);
-      return j?.by === who?.id ? { ...s, jobs: patch(s.jobs, a.id, { ...a.job, id: j.id, by: j.by, at: j.at }) } : s;
+      return who && j?.by === who.id && okJob(a.job) ? { ...s, jobs: patch(s.jobs, a.id, { ...a.job, id: j.id, by: j.by, at: j.at }) } : s;
     }
-    case 'closeJob': return job(s, a.id)?.by === who?.id ? { ...s, jobs: patch(s.jobs, a.id, { closed: a.closed }) } : s;
+    case 'closeJob': return who && job(s, a.id)?.by === who.id ? { ...s, jobs: patch(s.jobs, a.id, { closed: a.closed }) } : s;
     case 'save': {
       if (!who) return s;
       const mine = s.saved[s.me] || [];
@@ -143,7 +147,7 @@ export function reduce(s, a, now = Date.now()) {
     }
     case 'appStatus': {
       const x = byId(s.apps, a.id);
-      if (!x) return s;
+      if (!x || !who) return s;
       const j = job(s, x.job);
       const boss = j?.by === who?.id, mine = x.worker === who?.id;
       const ok = (boss && ['applied', 'shortlisted'].includes(x.status) && ['shortlisted', 'hired', 'rejected'].includes(a.status))
@@ -161,9 +165,9 @@ export function reduce(s, a, now = Date.now()) {
       return next({ reviews: [...s.reviews, { id: id(), app: a.app, from: who.id, to, stars: a.stars, text: (a.text || '').trim(), at: now }] });
     }
     case 'askContact':
-      if (!isEmployer(who) || s.contacts.some((c) => c.from === who.id && c.to === a.id && c.status !== 'declined')) return s;
+      if (!isEmployer(who) || s.contacts.some((c) => c.from === who.id && c.to === a.id)) return s;
       return next({ contacts: [...s.contacts, { id: id(), from: who.id, to: a.id, status: 'pending', at: now }] });
-    case 'answerContact': return byId(s.contacts, a.id)?.to === who?.id ? { ...s, contacts: patch(s.contacts, a.id, { status: a.status }) } : s;
+    case 'answerContact': return who && byId(s.contacts, a.id)?.to === who.id && ['accepted', 'declined'].includes(a.status) ? { ...s, contacts: patch(s.contacts, a.id, { status: a.status }) } : s;
     case 'report':
       if (!who || s.reports.some((r) => r.from === who.id && r.about === a.about && r.status === 'open')) return s;
       return next({ reports: [...s.reports, { id: id(), from: who.id, about: a.about, reason: a.reason, status: 'open', at: now }] });
@@ -236,7 +240,7 @@ export function checkImport(s, text, role) {
       : !get('city') ? 'City is empty'
       : get('phone') && !validPhone(phone) ? `Bad phone number "${get('phone')}"`
       : phone && phones.has(phone) ? 'Phone number already registered'
-      : wage < 0 || exp < 0 ? 'Wage and experience cannot be negative' : '';
+      : wage < 0 || wage > MAX.wage || exp < 0 || exp > MAX.exp ? 'Wage or experience is out of range' : '';
     if (why) return bad.push({ line: i + 2, why });
     if (phone) phones.add(phone);
     good.push({ name: get('name'), role, phone, sector: sec.id, city: get('city'), area: get('area'), exp, wage,
@@ -255,7 +259,7 @@ export function exportCSV(s, role) {
 
 /* ── Storage ── */
 export function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.v === 2) return s; } catch { /* blocked or damaged: start fresh */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.v === 2 && ['users', 'jobs', 'apps', 'reviews', 'contacts', 'reports', 'types', 'typeRequests'].every((k) => Array.isArray(s[k])) && s.saved && s.users.some((u) => u.role === 'admin')) return s; } catch { /* blocked or damaged: start fresh */ }
   return seed();
 }
 export function persist(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: keep working in memory */ } }

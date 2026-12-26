@@ -13,7 +13,7 @@ firebase() { if command -v firebase >/dev/null; then command firebase "$@"; else
 node -e 'const [a,b]=process.versions.node.split(".").map(Number);if(!(a>22||(a===22&&b>=12)||(a===20&&b>=19))){console.error("Node "+process.version+" is too old. Run: nvm install 22");process.exit(1)}'
 npm ci
 npm test
-npm run build
+SITE_URL="https://$project.web.app/" npm run build
 if [[ "$mode" == live ]]; then
   read -r -p "Make https://$project.web.app public now? Type yes: " answer
   [[ "$answer" == yes ]] || { echo "Stopped. Nothing went live."; exit 1; }

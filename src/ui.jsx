@@ -3,6 +3,11 @@ import { t as tr, money, LOCALE, pick, ago } from './i18n.js';
 import { sector, monthly, rating, user, places } from './store.js';
 import { place, PLACES } from './data.js';
 
+const CODES = { Hindi: 'hi', Bengali: 'bn', Bhojpuri: 'bho', Assamese: 'as', Odia: 'or', Gujarati: 'gu', Marathi: 'mr', Urdu: 'ur', Telugu: 'te', Tamil: 'ta' };
+function langName(name, lang) {
+  try { return (CODES[name] && new Intl.DisplayNames([LOCALE[lang]], { type: 'language', fallback: 'none' }).of(CODES[name])) || name; } catch { return name; }
+}
+
 export const Ctx = createContext(null);
 export function useApp() {
   const x = useContext(Ctx);
@@ -11,7 +16,8 @@ export function useApp() {
   const secName = (id) => pick(sector(x.s, id).n, lang);
   return {
     ...x, lang, t, secName,
-    title: (j, l = lang) => `${pick(sector(x.s, j.sector).n, l)} ${tr(l, j.level)}`,
+    title: (j, l = lang) => `${j.sector === 'cad' && j.level === 'designer' ? 'CAD' : pick(sector(x.s, j.sector).n, l)} ${tr(l, j.level)}`, // not "CAD design designer"
+    speaks: (w) => w.langs.map((n) => langName(n, lang)).join(', '),
     where: (o) => [place(lang, o.area), place(lang, o.city)].filter(Boolean).join(', '),
     when: (ts) => ago(lang, ts),
     needs: (j) => (j.exp ? `${j.exp}+ ${t('years')}` : t('fresher')),
@@ -54,7 +60,7 @@ export function Modal({ title, children, foot, onClose, wide }) {
   const ref = useRef();
   useEffect(() => { const d = ref.current; d.showModal(); return () => d.close(); }, []);
   return (
-    <dialog ref={ref} className={`modal ${wide ? 'wide' : ''}`} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => e.target === ref.current && onClose()}>
+    <dialog ref={ref} className={`modal ${wide ? 'wide' : ''}`} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       <div className="modal-in">
         <header><h2>{title}</h2><button type="button" className="x" onClick={onClose} aria-label={t('close')}>✕</button></header>
         <div className="modal-body">{children}</div>

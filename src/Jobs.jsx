@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useApp, Btn, Tag, Chip, Stars, Verified, Wage, Empty, Mic, useJobText, waLink, onEnter } from './ui.jsx';
 import { findJobs, findWorkers, payBySector, topMills, sectors, sector, user, job, places, jobState, isLive, isWorker, isEmployer, monthly } from './store.js';
-import { TYPES, place } from './data.js';
+import { TYPES, place, placeAll } from './data.js';
 import { money } from './i18n.js';
 
 export const blank = { q: '', exp: '', place: '', sector: '', type: '', urgent: false, by: '', sort: 'relevance', view: 'all' };
+
+export const Status = ({ of }) => { const { t } = useApp(); const no = ['rejected', 'declined', 'withdrawn'].includes(of); return <Tag tone={no ? '' : 'good'}>{no ? '' : '✓ '}{t(of)}</Tag>; };
 
 export function JobCard({ j, children }) {
   const { s, u, t, act, open, toast, title, where, when, needs, lang } = useApp();
@@ -20,14 +22,14 @@ export function JobCard({ j, children }) {
           <p className="co"><b>{boss.name}</b> <Verified u={boss} /> <Stars id={boss.id} /></p>
         </div>
         {j.urgent && <Tag tone="hot">🔴 {t('urgent')}</Tag>}
-        {!isEmployer(u) && <button type="button" className={`star ${saved ? 'on' : ''}`} aria-pressed={!!saved} aria-label={t('saveJob')} title={t('saveJob')} onClick={() => { if (!u) return open({ k: 'auth', tab: 'worker', then: { type: 'save', id: j.id } }); act({ type: 'save', id: j.id }); toast(t(saved ? 'clearAll' : 'saved')); }}>{saved ? '★' : '☆'}</button>}
+        {!isEmployer(u) && <button type="button" className={`star ${saved ? 'on' : ''}`} aria-pressed={!!saved} aria-label={t('saveJob')} title={t('saveJob')} onClick={() => { if (!u) return open({ k: 'auth', tab: 'worker', then: { type: 'save', id: j.id } }); act({ type: 'save', id: j.id }); toast(t(saved ? 'unsaved' : 'saved')); }}>{saved ? '★' : '☆'}</button>}
       </div>
       <div className="facts"><span>💰 <Wage x={j} /></span><span>💼 {needs(j)}</span><span>📍 {where(j)}</span></div>
       <div className="chips small"><Tag tone="blue">{t(j.type)}</Tag>{j.perks.slice(0, 3).map((p) => <Tag key={p} tone="good">{t(p)}</Tag>)}{(j.skills || []).map((x) => <Tag key={x}>{x}</Tag>)}</div>
       <div className="foot">
         <span>🕒 {when(j.at)} • 👥 {state === 'open' ? t('left', { x: places(s, j) }) : t(state)}</span>
         {children || (isEmployer(u) ? <Btn onClick={() => open({ k: 'job', id: j.id })}>{t('viewDetails')}</Btn>
-          : app && app.status !== 'withdrawn' ? <Tag tone="good">✓ {t(app.status)}</Tag>
+          : app && app.status !== 'withdrawn' ? <Status of={app.status} />
           : isLive(s, j) ? <Btn kind="primary" onClick={apply}>{t('applyNow')}</Btn> : null)}
       </div>
     </article>
@@ -72,7 +74,7 @@ function Filters() {
       <h3>{t('department')}</h3>
       {sectors(s).map((x) => <label key={x.id} className="check"><input type="checkbox" checked={f.sector === x.id} onChange={() => flip('sector', x.id)} />{x.icon} {secName(x.id)}<i>{live.filter((j) => j.sector === x.id).length}</i></label>)}
       <h3>{t('suratLocations')}</h3>
-      <div className="chips small">{hubs.map((h) => <Chip key={h} on={f.place === place(lang, h)} onClick={() => flip('place', place(lang, h))}>{place(lang, h)}</Chip>)}</div>
+      <div className="chips small">{hubs.map((h) => <Chip key={h} on={placeAll(h).includes(f.place) || f.place === place(lang, h)} onClick={() => flip('place', place(lang, h))}>{place(lang, h)}</Chip>)}</div>
       <Btn onClick={() => setF(blank)}>{t('clearAll')}</Btn>
     </>
   );
@@ -102,16 +104,16 @@ export function JobsPage() {
         <section className="byrole"><b>{t('byWork')}</b>{sectors(s).filter((x) => live.some((j) => j.sector === x.id)).map((x) => <button key={x.id} type="button" onClick={() => show({ sector: x.id })}>{x.icon} {secName(x.id)} <i>{live.filter((j) => j.sector === x.id).length}</i></button>)}</section>
 
         <div className="naukri-grid" id="feed">
-          <aside className="panel filters"><h2>{t('allFilters')}</h2><Filters /></aside>
-          <main>
+          <aside className="panel filters" aria-label={t('allFilters')}><h2>{t('allFilters')}</h2><Filters /></aside>
+          <div className="feed">
             <details className="panel filters-m"><summary>⚙ {t('allFilters')}</summary><Filters /></details>
-            <div className="feed-head"><h2>{list.length} {t('jobsInSurat')}</h2>
+            <div className="feed-head"><h2 aria-live="polite">{t('jobsInSurat')} ({list.length})</h2>
               <label>{t('sortBy')} <select id="sort" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })}><option value="relevance">{t('relevance')}</option><option value="highest">{t('highestWage')}</option><option value="latest">{t('latest')}</option></select></label></div>
             {f.by && <p><Chip on onClick={() => setF({ ...f, by: '' })}>🏭 {user(s, f.by)?.name} ✕</Chip></p>}
             {list.length ? list.map((j) => <JobCard key={j.id} j={j} />) : <div className="panel"><Empty action={<Btn kind="primary" onClick={() => setF(blank)}>{t('clearAll')}</Btn>}>{t('noResults')}</Empty></div>}
             <button type="button" className="ask" onClick={() => open(u ? { k: 'askType' } : { k: 'auth', tab: 'worker', next: { k: 'askType' } })}><b>{t('newType')}</b> {t('newTypeSub')}</button>
-          </main>
-          <aside className="right-side">
+          </div>
+          <aside className="right-side" aria-label={t('salaryInsights')}>
             <div className="panel"><h2>💰 {t('salaryInsights')}</h2><p className="hint">{t('wageBasis')}</p>{pay.map((p) => <p key={p.id} className="pay"><span>{secName(p.id)}</span><b>{p.min === p.max ? money(p.min) : `${money(p.min)} - ${money(p.max)}`}</b><small>/ {t('month')}</small></p>)}</div>
             <div className="panel ff"><h2>⚡ {t('fastforwardTitle')}</h2><p>{t('waTitle')}</p><Btn kind="primary" onClick={() => document.getElementById('wa')?.scrollIntoView({ block: 'center' })}>WhatsApp</Btn></div>
             <div className="panel safe"><span>🛡️</span><h2>{t('free')}</h2><p>{t('safety')}</p></div>

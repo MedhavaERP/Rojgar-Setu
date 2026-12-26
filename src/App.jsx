@@ -16,13 +16,14 @@ export default function App() {
   const [stack, setStack] = useState([]);
   const [msg, setMsg] = useState('');
   const [installer, setInstaller] = useState(null);
-  const timer = useRef(), depth = useRef(0);
+  const timer = useRef(), depth = useRef(0), closing = useRef(false);
+  const [visit, setVisit] = useState(0);
 
   useEffect(() => { persist(s); }, [s]);
   useEffect(() => { document.documentElement.lang = HTML_LANG[s.lang]; }, [s.lang]);
   useEffect(() => {
     const sync = (e) => { if (e.key === KEY && e.newValue) act({ type: '@sync', state: load() }); };
-    const pop = () => { depth.current = Math.max(0, depth.current - 1); setStack((x) => x.slice(0, -1)); };
+    const pop = () => { closing.current = false; depth.current = Math.max(0, depth.current - 1); setStack((x) => x.slice(0, -1)); };
     const inst = (e) => { e.preventDefault(); setInstaller(e); };
     addEventListener('storage', sync); addEventListener('popstate', pop); addEventListener('beforeinstallprompt', inst);
     return () => { removeEventListener('storage', sync); removeEventListener('popstate', pop); removeEventListener('beforeinstallprompt', inst); };
@@ -33,15 +34,17 @@ export default function App() {
     setStack((x) => [...x, v]);
     try { history.pushState({ modal: true }, ''); depth.current++; } catch { /* sandboxed preview */ }
   };
-  const close = () => { if (depth.current > 0) history.back(); else setStack((x) => x.slice(0, -1)); };
+  // A second tap while the first is still closing must not go back twice and leave the site.
+  const close = () => { if (closing.current) return; if (depth.current > 0) { closing.current = true; history.back(); } else setStack((x) => x.slice(0, -1)); };
+  const swap = (v) => setStack((x) => [...x.slice(0, -1), v]);
   const toast = (m) => { clearTimeout(timer.current); setMsg(m); timer.current = setTimeout(() => setMsg(''), 2500); };
-  const go = (k) => { setTab(k); scrollTo(0, 0); };
+  const go = (k) => { setTab(k); setVisit((n) => n + 1); scrollTo(0, 0); };
   // Show the job list with these filters only.
   const show = (p = {}) => { setF({ ...blank, ...p }); setTab('jobs'); requestAnimationFrame(() => document.getElementById('feed')?.scrollIntoView({ block: 'start' })); };
 
   const found = me(s);
   const u = found && !found.suspended ? found : null;
-  const ctx = { s, act, u, open, close, toast, installer, tab, go, f, setF, show };
+  const ctx = { s, act, u, open, close, swap, toast, installer, tab, visit, go, f, setF, show };
   const top = stack.at(-1);
   return (
     <Ctx.Provider value={ctx}>
@@ -53,7 +56,7 @@ export default function App() {
 }
 
 function Portal() {
-  const { s, act, u, t, tab, go, f, setF, show, open, toast } = useApp();
+  const { s, act, u, t, tab, visit, go, f, setF, show, open, toast } = useApp();
   const urgent = tab === 'jobs' && f.urgent;
   const alerts = !u ? 0 : isWorker(u)
     ? s.apps.filter((a) => a.worker === u.id && a.status === 'invited').length + s.contacts.filter((c) => c.to === u.id && c.status === 'pending').length
@@ -89,10 +92,12 @@ function Portal() {
         </div>
       </div></header>
 
+      <main>
       {tab === 'jobs' && <JobsPage />}
       {tab === 'workers' && <WorkersPage />}
-      {tab === 'post' && <PostPage />}
+      {tab === 'post' && <PostPage key={visit} />}
       {tab === 'me' && (u ? <MyPage /> : <JobsPage />)}
+      </main>
       <Footer admin={admin} />
 
       <nav className="bottom">

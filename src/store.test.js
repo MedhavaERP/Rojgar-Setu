@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { STR, LANGS, ago } from './i18n.js';
-import { SECTORS, seed } from './data.js';
-import { reduce, findJobs, findWorkers, rating, canSeePhone, job, jobState, flagged, checkImport, exportCSV, parseCSV, monthly, sectors, me, validGst, payBySector, topMills } from './store.js';
+import { STR, LANGS, ago, pick, t } from './i18n.js';
+import { SECTORS, seed, place } from './data.js';
+import { reduce, findJobs, findWorkers, rating, canSeePhone, job, jobState, flagged, checkImport, exportCSV, parseCSV, monthly, sectors, sector, me, validGst, payBySector, topMills } from './store.js';
 
 const run = (s, ...acts) => acts.reduce((x, a) => reduce(x, a), s);
 const as = (id, s = seed()) => run(s, { type: 'login', id });
@@ -107,6 +107,27 @@ describe('portal numbers', () => {
     for (const a of [{ type: 'save', id: 'j1' }, { type: 'apply', id: 'j1' }, { type: 'postJob', job: J }, { type: 'report', about: 'e1' }, { type: 'askVerify' }, { type: 'suspend', id: 'e1', on: true }]) expect(run(s, a), a.type).toBe(s);
   });
   it('checks the shape of a GST number', () => { expect(validGst('24ABCDE1234F1Z5')).toBe(true); expect(validGst('24ABC')).toBe(false); });
+});
+
+describe('found in the audit', () => {
+  it('every place and job title can be searched in every language', () => {
+    const s = seed();
+    for (const { code } of LANGS) for (const j of findJobs(s)) {
+      expect(findJobs(s, { place: place(code, j.area || j.city) }), code + j.id).toContain(j);
+      expect(findJobs(s, { q: `${pick(sector(s, j.sector).n, code)} ${t(code, j.level)}` }), code + j.id).toContain(j);
+    }
+  });
+  it('a suspended account that is still logged in can do nothing', () => {
+    const s = { ...run(as('admin'), { type: 'suspend', id: 'w1', on: true }), me: 'w1' };
+    expect(run(s, { type: 'apply', id: 'j2' })).toBe(s);
+  });
+  it('refuses impossible wages and repeat number requests', () => {
+    const s = as('e1');
+    expect(run(s, { type: 'postJob', job: { ...J, wage: 1e20 } })).toBe(s);
+    let x = run(s, { type: 'askContact', id: 'w2' }, { type: 'login', id: 'w2' });
+    x = run(x, { type: 'answerContact', id: x.contacts.at(-1).id, status: 'declined' }, { type: 'login', id: 'e1' });
+    expect(run(x, { type: 'askContact', id: 'w2' })).toBe(x);
+  });
 });
 
 describe('csv', () => {

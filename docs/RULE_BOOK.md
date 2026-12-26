@@ -67,6 +67,13 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - Secret kabhi chat ya repo mein nahi; GitHub Secrets ya environment settings mein.
 - Har live version ka pichhla version Firebase se wapas laya ja sake.
 
+- Stage 1 mein website Google search mein nahi aani chahiye (`noindex`), kyunki kaam sample hain. Stage 2 mein hatayein.
+
+## 8A. Live se pehle jaanch
+- `npm test`, poora flow (register, post, apply, hire, review, admin), 8 bhashaein, 360 se 1366px, offline, double-tap, back button, kharab saved data.
+- Contrast aur keyboard (axe) mein koi serious galti nahi.
+- Jo baat Stage 1 mein sach nahi hai wo mat likho (jaise "sabko turant dikhega").
+
 ## 9. Original rules se kya badla
 | Pehle | Ab | Wajah |
 |---|---|---|
@@ -81,3 +88,4 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - 2026-12-26: Dark version hataya, blue portal design apnaya.
 - 2026-12-26: Hosting ke liye Firebase Hosting ka plan. Deploy "go" ka intezaar kar raha hai.
 - 2026-12-26: Malik ne Stage 1 ke liye "go" diya. Maqsad: training aur samaj ki madad. Deploy `scripts/deploy.sh` se: pehle 7 din ka test link, phir malik ke "yes" par live.
+- 2026-12-26: Live se pehle poora audit; mili galtiyan theek ki gayi. Deploy Monday ko malik karenge.

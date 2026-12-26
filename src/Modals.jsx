@@ -1,17 +1,22 @@
 import { useState } from 'react';
 import { useApp, Modal, Btn, Tag, Chip, Stars, Verified, Wage, Field, Group, Toggle, Empty, Listen, CitySelect, WageInput, useJobText, waLink, onEnter } from './ui.jsx';
-import { user, job, sector, sectors, places, jobState, isLive, isWorker, isEmployer, canSeePhone, validPhone, validGst } from './store.js';
+import { user, job, sector, sectors, places, jobState, isLive, isWorker, isEmployer, canSeePhone, validPhone, validGst, MAX } from './store.js';
 import { REASONS } from './data.js';
 import { WorkerCard, ReviewLine, JobForm } from './Pages.jsx';
 
+const clamp = (x, max) => Math.min(max, Math.max(0, Number(x) || 0));
+const OPEN_TO_ALL = ['auth', 'job', 'worker', 'fraud'];
+
 export function ModalFor({ v }) {
+  const { u } = useApp();
+  if (!u && !OPEN_TO_ALL.includes(v.k)) return null; // logged out in another tab
   const M = { auth: Auth, profile: ProfileModal, job: JobModal, worker: WorkerModal, applicants: Applicants, 'edit-job': EditJob, review: Review, report: Report, offer: Offer, askType: AskType, edit: EditMe, fraud: Fraud }[v.k];
   return <M {...v} />;
 }
 
 /* ── Login, register, sample admin ── */
 function Auth({ tab: first, role: firstRole, then, next }) {
-  const { s, act, t, close, open, toast, secName } = useApp();
+  const { s, act, t, close, swap, toast, secName } = useApp();
   const [tab, setTab] = useState(first);
   const [step, setStep] = useState('phone');
   const [phone, setPhone] = useState('');
@@ -23,8 +28,8 @@ function Auth({ tab: first, role: firstRole, then, next }) {
   const pick = (k) => { setTab(k); setErr({}); setStep('phone'); setCode(''); };
   const done = (who) => {
     if (then) act(then);
-    close(); toast(`✅ ${who.name}`);
-    if (next) setTimeout(() => open(next), 60); // after the login box has left the history
+    if (next) swap(next); else close();
+    toast(`✅ ${who.name}`);
   };
   const demo = (id) => { const d = user(s, id); if (d.suspended) return toast(t('isSuspended')); act({ type: 'login', id }); done(d); };
   const submit = () => {
@@ -40,7 +45,7 @@ function Auth({ tab: first, role: firstRole, then, next }) {
     if (code !== '1234') return setErr({ code: t('badCode') });
     if (reg) {
       const { gst, ...rest } = f;
-      const who = { ...rest, name: f.name.trim(), phone, exp: Math.max(0, Number(f.exp) || 0), wage: f.role === 'company' ? 0 : Math.max(0, Number(f.wage) || 0), ...(f.role === 'company' && gst ? { gst } : {}) };
+      const who = { ...rest, name: f.name.trim(), phone, exp: clamp(f.exp, MAX.exp), wage: f.role === 'company' ? 0 : clamp(f.wage, MAX.wage), ...(f.role === 'company' && gst ? { gst } : {}) };
       act({ type: 'register', user: who }); return done(who);
     }
     if (known.suspended) return setErr({ code: t('isSuspended') });
@@ -51,7 +56,8 @@ function Auth({ tab: first, role: firstRole, then, next }) {
     <Modal title={tab === 'admin' ? `⚙️ ${t('admin')}` : t(reg ? 'register' : 'signIn')} onClose={close}>
       {tab === 'admin' ? <><p>{t('adminNote')}</p><Btn kind="primary" onClick={() => demo('admin')}>{t('demo3')}</Btn></> : <>
         <div className="tabs">{tabs.map(([k, i, l]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => pick(k)}>{i} {l}</button>)}</div>
-        {then && !reg && <p className="notice slim">{t('loginFirst')}</p>}
+        {(then || next) && !reg && <p className="notice slim">{t('loginFirst')}</p>}
+        {reg && <p className="notice slim">{t('localOnly')}</p>}
         <div className="formgrid" onKeyDown={onEnter(submit)}>
           {step === 'phone' ? <>
             {reg && <><Group label={t('register')}>{['karigar', 'company'].map((r) => <Chip key={r} on={f.role === r} onClick={() => set('role')(r)}>{r === 'karigar' ? '👤' : '🏭'} {t(r)}</Chip>)}</Group>
@@ -93,8 +99,8 @@ function Contact({ owner, message }) {
   const { s, u, t, act, open, toast } = useApp();
   if (!u) return <Btn onClick={() => open({ k: 'auth', tab: owner.role === 'company' ? 'worker' : 'employer' })}>📞 {t('call')}</Btn>;
   if (!canSeePhone(s, u.id, owner.id)) {
-    const asked = s.contacts.some((c) => c.from === u.id && c.to === owner.id && c.status === 'pending');
-    return isEmployer(u) ? <Btn disabled={asked} onClick={() => { act({ type: 'askContact', id: owner.id }); toast(t('sent')); }}>🔒 {t(asked ? 'asked' : 'askNumber')}</Btn> : null;
+    const asked = s.contacts.find((c) => c.from === u.id && c.to === owner.id);
+    return isEmployer(u) ? <Btn disabled={!!asked} onClick={() => { act({ type: 'askContact', id: owner.id }); toast(t('sent')); }}>🔒 {t(!asked ? 'askNumber' : asked.status === 'declined' ? 'contactNo' : 'asked')}</Btn> : null;
   }
   if (!owner.phone) return <Btn onClick={() => toast(t('sampleNoPhone'))}>📞 {t('call')}</Btn>;
   return <><a className="btn outline" href={`tel:+91${owner.phone}`}>📞 {t('call')}</a><a className="btn wa" href={waLink(message, owner.phone)} target="_blank" rel="noreferrer">💬 WhatsApp</a></>;
@@ -118,7 +124,7 @@ function JobModal({ id }) {
     <Modal wide title={title(j)} onClose={close} foot={!isEmployer(u) && <>
       {can && <Btn kind="primary" onClick={apply}>{t('applyNow')}</Btn>}
       {app?.status === 'invited' && isLive(s, j) && <Btn kind="primary" onClick={() => { act({ type: 'appStatus', id: app.id, status: 'hired' }); toast(t('hired')); }}>{t('invited')}: {t('accept')}</Btn>}
-      {app && !['invited', 'withdrawn'].includes(app.status) && <span className="state">✓ {t(app.status)}</span>}
+      {app && !['invited', 'withdrawn'].includes(app.status) && <span className={`state ${['rejected', 'declined'].includes(app.status) ? 'off' : ''}`}>{['rejected', 'declined'].includes(app.status) ? '' : '✓ '}{t(app.status)}</span>}
       {!app && !can && <span className="state off">{t(state)}</span>}
       <Contact owner={boss} message={`${t('appName')}: ${title(j)}, ${where(j)}`} /></>}>
       <p className="co"><b>{boss.name}</b> <Verified u={boss} /> <Stars id={boss.id} /></p>
@@ -135,13 +141,13 @@ function JobModal({ id }) {
 }
 
 function WorkerModal({ id }) {
-  const { s, u, t, open, close, secName, where } = useApp();
+  const { s, u, t, open, close, secName, where, speaks } = useApp();
   const w = user(s, id), mill = isEmployer(u);
   return (
     <Modal title={w.name} onClose={close} foot={!isWorker(u) && <><Btn kind="primary" onClick={() => open(mill ? { k: 'offer', id } : { k: 'auth', tab: 'employer', next: { k: 'offer', id } })}>{t('offerJob')}</Btn><Contact owner={w} message={`${t('appName')}: ${w.name}`} /></>}>
       <p className="co"><Tag tone={w.available ? 'good' : 'hot'}>● {t(w.available ? 'freeNow' : 'busy')}</Tag> <Verified u={w} /> <Stars id={id} /></p>
       <div className="paybox"><Wage x={w} /></div>
-      <Facts rows={[[t('work'), secName(w.sector)], [t('experience'), `${w.exp} ${t('years')}`], [t('area'), where(w)], [t('speaks'), w.langs.join(', ')], [t('skills'), w.skills.join(', ')], [t('mobile'), u && canSeePhone(s, u.id, id) && w.phone ? '+91 ' + w.phone : '']]} />
+      <Facts rows={[[t('work'), secName(w.sector)], [t('experience'), `${w.exp} ${t('years')}`], [t('area'), where(w)], [t('speaks'), speaks(w)], [t('skills'), w.skills.join(', ')], [t('mobile'), u && canSeePhone(s, u.id, id) && w.phone ? '+91 ' + w.phone : '']]} />
       <Reviews id={id} />
       {mill && <Btn kind="plain" onClick={() => open({ k: 'report', id })}>🚩 {t('report')}</Btn>}
     </Modal>
@@ -200,7 +206,7 @@ function EditMe() {
   const { s, u, t, act, close, toast, secName } = useApp();
   const [f, setF] = useState({ ...u, skills: u.skills.join(', ') });
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
-  const save = () => { if (!f.name.trim()) return toast(t('required')); act({ type: 'profile', p: { ...f, name: f.name.trim(), exp: Math.max(0, Number(f.exp) || 0), wage: Math.max(0, Number(f.wage) || 0), skills: f.skills.split(',').map((x) => x.trim()).filter(Boolean) } }); close(); };
+  const save = () => { if (!f.name.trim()) return toast(t('required')); act({ type: 'profile', p: { ...f, name: f.name.trim(), exp: clamp(f.exp, MAX.exp), wage: clamp(f.wage, MAX.wage), skills: f.skills.split(',').map((x) => x.trim()).filter(Boolean) } }); close(); };
   return <Modal title={t('edit')} onClose={close} foot={<Btn kind="primary" onClick={save}>{t('update')}</Btn>}>
     <Field label={t('name')}><input id="e-name" maxLength={60} value={f.name} onChange={(e) => set('name')(e.target.value)} /></Field>
     <Field label={t('work')}><select id="e-sec" value={f.sector} onChange={(e) => set('sector')(e.target.value)}>{sectors(s).map((x) => <option key={x.id} value={x.id}>{secName(x.id)}</option>)}</select></Field>
