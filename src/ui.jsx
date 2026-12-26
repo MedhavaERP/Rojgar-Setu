@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { t as tr, money, LOCALE, pick, ago } from './i18n.js';
 import { sector, monthly, rating, user, places } from './store.js';
 import { place, PLACES } from './data.js';
+import { dye } from './Swatch.jsx';
+import { Users, Store, Factory, Inbox, Flag, BadgeCheck, Layers, Upload, Zap, Globe, Settings, UserRound, BriefcaseBusiness, Plus, Wallet, MapPin, Clock, Search, ShieldCheck, MessageCircle, HandCoins, Scale, Pencil, Phone, Lock, Languages, TriangleAlert, CircleCheck, Info, Smartphone, Square, Volume2, Mic as MicIcon, X, Bookmark, Check, Star, ArrowLeft, ArrowRight, House, CalendarDays, Timer, FileText, SlidersHorizontal, LogOut } from 'lucide-react';
 
 const CODES = { Hindi: 'hi', Bengali: 'bn', Bhojpuri: 'bho', Assamese: 'as', Odia: 'or', Gujarati: 'gu', Marathi: 'mr', Urdu: 'ur', Telugu: 'te', Tamil: 'ta' };
 function langName(name, lang) {
@@ -24,18 +26,22 @@ export function useApp() {
   };
 }
 
-export const JobSearchLogo = ({ size = 38 }) => (
-  <span className="logo" style={{ width: size, height: size }} aria-hidden="true">
-    <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 32 32" fill="none">
-      <path d="M11 10V7a2.5 2.5 0 0 1 2.5-2.5h5A2.5 2.5 0 0 1 21 7v3" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-      <rect x="4" y="10" width="24" height="17" rx="3.5" fill="#fff" /><path d="M4 16h24" stroke="#E2E8F0" strokeWidth="1.5" />
-      <circle cx="15" cy="18" r="4.2" stroke="#2563EB" strokeWidth="2.4" fill="#EFF6FF" /><path d="M18.2 21.2 22 25" stroke="#2563EB" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
-  </span>
+const ICONS = { Users, Store, Factory, Inbox, Flag, BadgeCheck, Layers, Upload, Zap, Globe, Settings, UserRound, BriefcaseBusiness, Plus, Wallet, MapPin, Clock, Search, ShieldCheck, MessageCircle, HandCoins, Scale, Pencil, Phone, Lock, Languages, TriangleAlert, CircleCheck, Info, Smartphone, Square, Volume2, Mic: MicIcon, X, Bookmark, Check, Star, ArrowLeft, ArrowRight, House, CalendarDays, Timer, FileText, SlidersHorizontal, LogOut };
+export const Ic = ({ n, fill, size }) => { const I = ICONS[n]; return <I className="ic" size={size || '1.15em'} strokeWidth={2} fill={fill ? 'currentColor' : 'none'} aria-hidden="true" />; };
+
+/* The mark: two needles stand as the towers of a bridge, and one thread runs through their eyes as its cable. */
+export const Mark = ({ size = 40 }) => (
+  <svg className="mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="15" fill="#18227A" />
+    <path fillRule="evenodd" fill="#FFB31A" d="M20 7c2.900 0 4.200 2.700 4.200 6.500C24.200 27 22.400 46 20 58c-2.400-12-4.200-31-4.200-44.500C15.800 9.700 17.100 7 20 7zm0 4c-1 0-1.500 1.500-1.500 3.500s.5 3.500 1.500 3.500 1.500-1.500 1.500-3.500S21 11 20 11zM44 7c2.900 0 4.200 2.700 4.200 6.500C48.200 27 46.400 46 44 58c-2.400-12-4.200-31-4.200-44.500C39.800 9.700 41.100 7 44 7zm0 4c-1 0-1.500 1.500-1.500 3.500s.5 3.500 1.500 3.500 1.500-1.500 1.500-3.500S45 11 44 11z" />
+    <path d="M5 34C12 30 17 24 20 14.500 25 35 39 35 44 14.500 47 24 52 30 59 34" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M5 44h54" stroke="#fff" strokeWidth="4.4" strokeLinecap="round" />
+  </svg>
 );
 export const Brand = ({ size, onClick }) => (
-  <button type="button" className="brand" onClick={onClick} lang="hi"><JobSearchLogo size={size} /><span><b>रोज़गार <i>सेतु</i></b><small>जॉब सर्च व करियर पोर्टल</small></span></button>
+  <button type="button" className="brand" onClick={onClick} lang="hi"><Mark size={size} /><span><b>रोज़गार <i>सेतु</i></b><small>जॉब सर्च व करियर पोर्टल</small></span></button>
 );
+export const Mono = ({ u }) => <span className="mono" style={{ background: dye(u.sector) }} aria-hidden="true">{u.name.replace(/^(Md\.|Shree)\s+/, '').split(/\s+/).slice(0, 2).map((w) => [...w][0]).join('')}</span>;
 
 export const Btn = ({ kind = 'outline', ...p }) => <button type="button" className={`btn ${kind}`} {...p} />;
 export const Tag = ({ tone = '', children }) => <span className={`tag ${tone}`}>{children}</span>;
@@ -44,9 +50,9 @@ export const Chip = ({ on, ...p }) => <button type="button" className="chip" ari
 export function Stars({ id }) {
   const { s, t } = useApp();
   const r = rating(s, id);
-  return r ? <span className="rating">★ {r.avg} ({r.count})</span> : <span className="tag">{t('newHere')}</span>;
+  return r ? <span className="rating"><Ic n="Star" fill /> {r.avg} ({r.count})</span> : <span className="tag">{t('newHere')}</span>;
 }
-export const Verified = ({ u }) => { const { t } = useApp(); return u?.verified ? <span className="ok">✓ {t('verified')}</span> : null; };
+export const Verified = ({ u }) => { const { t } = useApp(); return u?.verified ? <span className="ok"><Ic n="BadgeCheck" /> {t('verified')}</span> : null; };
 
 export function Wage({ x }) {
   const { t } = useApp();
@@ -62,7 +68,7 @@ export function Modal({ title, children, foot, onClose, wide }) {
   return (
     <dialog ref={ref} className={`modal ${wide ? 'wide' : ''}`} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       <div className="modal-in">
-        <header><h2>{title}</h2><button type="button" className="x" onClick={onClose} aria-label={t('close')}>✕</button></header>
+        <header><h2>{title}</h2><button type="button" className="x" onClick={onClose} aria-label={t('close')}><Ic n="X" /></button></header>
         <div className="modal-body">{children}</div>
         {foot && <footer>{foot}</footer>}
       </div>
@@ -104,7 +110,7 @@ export function Listen({ text }) {
     u.onerror = (e) => { setOn(false); if (e.error !== 'canceled' && e.error !== 'interrupted') toast(t('noVoice')); };
     setOn(true); synth.speak(u);
   };
-  return <Btn onClick={go}>{on ? '⏹' : '🔊'} {t(on ? 'stop' : 'listen')}</Btn>;
+  return <Btn onClick={go}>{on ? <Ic n="Square" /> : <Ic n="Volume2" />} {t(on ? 'stop' : 'listen')}</Btn>;
 }
 
 export function Mic({ onText }) {
@@ -123,7 +129,7 @@ export function Mic({ onText }) {
     r.onend = r.onerror = () => setOn(false);
     try { r.start(); setOn(true); } catch { setOn(false); }
   };
-  return <button type="button" className={`mic ${on ? 'hot' : ''}`} onClick={talk} aria-label={t(on ? 'listening' : 'speakSearch')} title={t('speakSearch')}>🎤</button>;
+  return <button type="button" className={`mic ${on ? 'hot' : ''}`} onClick={talk} aria-label={t(on ? 'listening' : 'speakSearch')} title={t('speakSearch')}><Ic n="Mic" /> </button>;
 }
 
 export function useJobText() {

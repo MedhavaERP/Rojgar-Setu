@@ -12,7 +12,7 @@ export const me = (s) => user(s, s.me);
 
 /* ── Selectors ── */
 export const sectors = (s) => [...SECTORS, ...s.types];
-export const sector = (s, id) => byId(sectors(s), id) || { id, icon: '🧵', n: [id || '—'], skills: [] };
+export const sector = (s, id) => byId(sectors(s), id) || { id, n: [id || '—'], skills: [] };
 export const monthly = (x) => (x.per === 'month' ? x.wage : x.per === 'day' ? x.wage * DAYS : null);
 export const hiredCount = (s, jobId) => s.apps.filter((a) => a.job === jobId && a.status === 'hired').length;
 export const places = (s, j) => Math.max(0, j.n - hiredCount(s, j.id));
@@ -182,7 +182,7 @@ export function reduce(s, a, now = Date.now()) {
       const q = byId(s.typeRequests, a.id);
       if (q?.status !== 'pending') return s;
       const dupe = sectors(s).some((x) => x.n.some((n) => norm(n) === norm(q.text)));
-      const types = a.ok && !dupe ? [...s.types, { id: 't-' + q.id, icon: '🧵', n: [q.text], skills: [] }] : s.types;
+      const types = a.ok && !dupe ? [...s.types, { id: 't-' + q.id, n: [q.text], skills: [] }] : s.types;
       return { ...s, types, typeRequests: patch(s.typeRequests, a.id, { status: a.ok ? 'approved' : 'rejected' }) };
     }
     case 'suspend': return a.id === 'admin' ? s : { ...s, users: patch(s.users, a.id, { suspended: a.on }), reports: a.on ? closeReports(s, a.id) : s.reports };

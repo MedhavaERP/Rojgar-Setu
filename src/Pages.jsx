@@ -1,17 +1,18 @@
 import { useState } from 'react';
-import { useApp, Btn, Tag, Chip, Stars, Verified, Wage, Empty, Field, Group, CitySelect, WageInput, JobSearchLogo, waLink, onEnter } from './ui.jsx';
+import { useApp, Ic, Mono, Mark, Btn, Tag, Chip, Stars, Verified, Wage, Empty, Field, Group, CitySelect, WageInput, waLink, onEnter } from './ui.jsx';
 import { findWorkers, findJobs, sectors, sector, user, job, isLive, isWorker, isEmployer, MAX } from './store.js';
 import { LEVELS, TYPES, SHIFTS, PERKS, AREAS, PLACES, place } from './data.js';
+import Swatch from './Swatch.jsx';
 import { JobCard, Status } from './Jobs.jsx';
 
 export function WorkerCard({ w, children }) {
   const { s, t, open, secName, where, speaks } = useApp();
   return (
     <article className="job-card worker">
-      <div className="head"><span className="ava">{sector(s, w.sector).icon}</span>
+      <div className="head"><Mono u={w} />
         <div><button type="button" className="hit" onClick={() => open({ k: 'worker', id: w.id })}><h3>{w.name}</h3></button><p className="co">{secName(w.sector)}, {w.exp} {t('years')} <Verified u={w} /> <Stars id={w.id} /></p></div></div>
-      <div className="facts"><span>💰 <Wage x={w} /></span><span>📍 {where(w)}</span>{w.langs.length > 0 && <span>🗣 {speaks(w)}</span>}</div>
-      <div className="chips small"><Tag tone={w.available ? 'good' : 'hot'}>● {t(w.available ? 'freeNow' : 'busy')}</Tag>{w.skills.map((x) => <Tag key={x}>{x}</Tag>)}</div>
+      <div className="facts"><span><Ic n="Wallet" /> <Wage x={w} /></span><span><Ic n="MapPin" /> {where(w)}</span>{w.langs.length > 0 && <span><Ic n="Languages" /> {speaks(w)}</span>}</div>
+      <div className="chips small"><Tag tone={w.available ? 'good' : 'hot'}><i className="blob" />{t(w.available ? 'freeNow' : 'busy')}</Tag>{w.skills.map((x) => <Tag key={x}>{x}</Tag>)}</div>
       <div className="foot">{children || <><span /><Btn kind="primary" onClick={() => open({ k: 'worker', id: w.id })}>{t('viewDetails')}</Btn></>}</div>
     </article>
   );
@@ -45,7 +46,7 @@ export function JobForm({ start, onDone, button }) {
     if (!(digits(f.n) >= 1)) bad.n = t('required'); else if (digits(f.n) > MAX.n) bad.n = t('tooBig');
     if (digits(f.exp) > MAX.exp) bad.exp = t('tooBig');
     setErr(bad);
-    if (Object.keys(bad).length) return toast(`⚠️ ${[bad.wage && t('salaryWage'), bad.n && t('workersNeeded'), bad.exp && t('experience')].filter(Boolean).join(', ')}`);
+    if (Object.keys(bad).length) return toast(`${[bad.wage && t('salaryWage'), bad.n && t('workersNeeded'), bad.exp && t('experience')].filter(Boolean).join(', ')}`);
     onDone({ ...f, wage: digits(f.wage), n: Math.floor(digits(f.n)), exp: digits(f.exp), area: f.area.trim(), note: f.note.trim() });
   };
   return (
@@ -57,7 +58,7 @@ export function JobForm({ start, onDone, button }) {
         <Field label={t('city')}><CitySelect value={f.city} onChange={(city) => setF((x) => ({ ...x, city, area: '' }))} /></Field>
         <Field label={t('area')}><input id="job-area" list="areas" maxLength={50} value={f.area} onChange={(e) => set('area')(e.target.value)} /><datalist id="areas">{(AREAS[f.city] || []).map((a) => <option key={a} value={a}>{place(lang, a)}</option>)}</datalist></Field>
       </div>
-      <Group label={t('urgent')}><Chip on={f.urgent} onClick={() => set('urgent')(!f.urgent)}>🔴 {t('urgent')}</Chip></Group>
+      <Group label={t('urgent')}><Chip on={f.urgent} onClick={() => set('urgent')(!f.urgent)}><Ic n="Zap" /> {t('urgent')}</Chip></Group>
       {sector(s, f.sector).skills.length > 0 && <Group label={t('requiredSkills')}>{sector(s, f.sector).skills.map((x) => <Chip key={x} on={f.skills.includes(x)} onClick={() => flip('skills', x)}>{x}</Chip>)}</Group>}
       <Group label={t('shiftTiming')}>{SHIFTS.map((x) => <Chip key={x} on={f.shifts.includes(x)} onClick={() => flip('shifts', x)}>{t(x)}</Chip>)}</Group>
       <Group label={t('offers')}>{PERKS.map((x) => <Chip key={x} on={f.perks.includes(x)} onClick={() => flip('perks', x)}>{t(x)}</Chip>)}</Group>
@@ -78,10 +79,10 @@ export function PostPage() {
     <div className="box page"><div className="panel wizard">
       <div className="whead"><div><h1>{t('navPostJob')}</h1><p className="hint">{t('localOnly')}</p></div>
         <ol>{['department', 'workMode', 'stepDetails', 'stepDone'].map((k, i) => <li key={k} aria-current={i === step ? 'step' : undefined}>{i + 1}. {t(k)}</li>)}</ol></div>
-      {step === 0 && <div className="tiles">{sectors(s).map((x) => <button key={x.id} type="button" onClick={() => { setD({ sector: x.id }); setStep(1); }}><span>{x.icon}</span>{secName(x.id)}</button>)}</div>}
-      {step === 1 && <><div className="tiles">{TYPES.map(([k, i]) => <button key={k} type="button" onClick={() => { setD({ ...d, type: k }); setStep(2); }}><span>{i}</span>{t(k)}</button>)}</div><Btn onClick={() => setStep(0)}>← {t('back')}</Btn></>}
-      {step === 2 && <JobForm start={start} onDone={(j) => { act({ type: 'postJob', job: j }); setStep(3); scrollTo(0, 0); }} button={(save) => <div className="row spread"><Btn onClick={() => setStep(1)}>← {t('back')}</Btn><Btn kind="primary" onClick={save}>{t('navPostJob')} 🚀</Btn></div>} />}
-      {step === 3 && <Empty action={<div className="row"><Btn kind="primary" onClick={() => show({ by: u.id })}>{t('viewFeed')} →</Btn><Btn onClick={() => go('me')}>{t('myPosts')}</Btn><Btn onClick={() => go('post')}>+ {t('postMore')}</Btn></div>}><span className="big">🎉</span><br /><b>{t('posted')}</b><br />{t('localOnly')}</Empty>}
+      {step === 0 && <div className="tiles">{sectors(s).map((x) => <button key={x.id} type="button" onClick={() => { setD({ sector: x.id }); setStep(1); }}><Swatch sector={x} />{secName(x.id)}</button>)}</div>}
+      {step === 1 && <><div className="tiles">{TYPES.map(([k, i]) => <button key={k} type="button" onClick={() => { setD({ ...d, type: k }); setStep(2); }}><Ic n={i} size={30} />{t(k)}</button>)}</div><Btn onClick={() => setStep(0)}><Ic n="ArrowLeft" /> {t('back')}</Btn></>}
+      {step === 2 && <JobForm start={start} onDone={(j) => { act({ type: 'postJob', job: j }); setStep(3); scrollTo(0, 0); }} button={(save) => <div className="row spread"><Btn onClick={() => setStep(1)}><Ic n="ArrowLeft" /> {t('back')}</Btn><Btn kind="primary" onClick={save}>{t('navPostJob')} </Btn></div>} />}
+      {step === 3 && <Empty action={<div className="row"><Btn kind="primary" onClick={() => show({ by: u.id })}>{t('viewFeed')} <Ic n="ArrowRight" /></Btn><Btn onClick={() => go('me')}>{t('myPosts')}</Btn><Btn onClick={() => go('post')}>+ {t('postMore')}</Btn></div>}><span className="big"><Ic n="CircleCheck" /> </span><br /><b>{t('posted')}</b><br />{t('localOnly')}</Empty>}
     </div></div>
   );
 }
@@ -90,7 +91,7 @@ export function PostPage() {
 export function ReviewLine({ app }) {
   const { s, u, t, open } = useApp();
   const mine = s.reviews.find((r) => r.app === app.id && r.from === u.id);
-  return mine ? <Tag>{t('reviewed')}: <b className="gold">{'★'.repeat(mine.stars)}</b></Tag> : <Btn onClick={() => open({ k: 'review', id: app.id })}>✍️ {t('writeReview')}</Btn>;
+  return mine ? <Tag>{t('reviewed')}: <b className="gold">{mine.stars}/5</b></Tag> : <Btn onClick={() => open({ k: 'review', id: app.id })}><Ic n="Pencil" /> {t('writeReview')}</Btn>;
 }
 
 export function MyPage() {
@@ -127,14 +128,14 @@ export function Footer({ admin }) {
   const site = location.protocol.startsWith('http') ? location.origin + location.pathname : '';
   return (
     <footer className="site"><div className="box">
-      <p className="sample">ℹ️ {t('sampleNote')}</p>
-      <div className="frow"><span className="fbrand"><JobSearchLogo size={46} /><span><b lang="hi">रोज़गार <i>सेतु</i></b>{t('tagline')}</span></span>{!u && <Btn kind="primary" onClick={() => open({ k: 'auth', tab: 'register' })}>{t('regFree')} →</Btn>}</div>
+      <p className="sample"><Ic n="Info" /> {t('sampleNote')}</p>
+      <div className="frow"><span className="fbrand"><Mark size={52} /><span><b lang="hi">रोज़गार <i>सेतु</i></b>{t('tagline')}</span></span>{!u && <Btn kind="primary" onClick={() => open({ k: 'auth', tab: 'register' })}>{t('regFree')} <Ic n="ArrowRight" /></Btn>}</div>
       <div className="cols">
-        <div><h2>💼 {t('byWork')}</h2>{sectors(s).filter((x) => live.some((j) => j.sector === x.id)).slice(0, 7).map((x) => <L key={x.id} onClick={() => show({ sector: x.id })}>{secName(x.id)}</L>)}</div>
-        <div><h2>📍 {t('suratLocations')}</h2>{hubs.map((h) => <L key={h} onClick={() => show({ place: place(lang, h) })}>{place(lang, h)}</L>)}</div>
-        <div><h2>🏭 {t('forEmployers')}</h2><L onClick={() => go('post')}>{t('navPostJob')}</L><L onClick={() => go('workers')}>{t('findWorkers')}</L>{!u && <L onClick={() => open({ k: 'auth', tab: 'employer' })}>{t('company')}: {t('signIn')}</L>}<L onClick={admin}>{t('admin')}</L></div>
-        <div><h2>🛡️ {t('safetyT')}</h2><L red onClick={() => open({ k: 'fraud' })}>⚠️ {t('fraud')}</L><L onClick={() => open({ k: 'fraud' })}>{t('badgeT')}</L><L onClick={() => open({ k: 'fraud' })}>{t('payT')}</L></div>
-        <div><h2>📲 {t('appT')}</h2>{installer && <L onClick={() => installer.prompt()}>{t('install')}</L>}<a href={waLink(`${t('appName')}: ${t('heroTitle')} ${site}`)} target="_blank" rel="noreferrer">{t('tellFriends')}</a></div>
+        <div><h2><Ic n="BriefcaseBusiness" /> {t('byWork')}</h2>{sectors(s).filter((x) => live.some((j) => j.sector === x.id)).slice(0, 7).map((x) => <L key={x.id} onClick={() => show({ sector: x.id })}>{secName(x.id)}</L>)}</div>
+        <div><h2><Ic n="MapPin" /> {t('suratLocations')}</h2>{hubs.map((h) => <L key={h} onClick={() => show({ place: place(lang, h) })}>{place(lang, h)}</L>)}</div>
+        <div><h2><Ic n="Factory" /> {t('forEmployers')}</h2><L onClick={() => go('post')}>{t('navPostJob')}</L><L onClick={() => go('workers')}>{t('findWorkers')}</L>{!u && <L onClick={() => open({ k: 'auth', tab: 'employer' })}>{t('company')}: {t('signIn')}</L>}<L onClick={admin}>{t('admin')}</L></div>
+        <div><h2><Ic n="ShieldCheck" /> {t('safetyT')}</h2><L red onClick={() => open({ k: 'fraud' })}><Ic n="TriangleAlert" /> {t('fraud')}</L><L onClick={() => open({ k: 'fraud' })}>{t('badgeT')}</L><L onClick={() => open({ k: 'fraud' })}>{t('payT')}</L></div>
+        <div><h2><Ic n="Smartphone" /> {t('appT')}</h2>{installer && <L onClick={() => installer.prompt()}>{t('install')}</L>}<a href={waLink(`${t('appName')}: ${t('heroTitle')} ${site}`)} target="_blank" rel="noreferrer">{t('tellFriends')}</a></div>
       </div>
       <p className="copy">© 2026 रोज़गार सेतु (Rojgar Setu)</p>
     </div></footer>

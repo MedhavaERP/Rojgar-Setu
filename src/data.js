@@ -1,28 +1,28 @@
 // Names: [English, Hindi, Gujarati, Bengali, Odia, Bhojpuri, Assamese, Marathi]
 export const SECTORS = [
-  { id: 'mill', icon: '🏭', n: ['Mill printing', 'मिल प्रिंटिंग', 'મિલ પ્રિન્ટિંગ', 'মিল প্রিন্টিং', 'ମିଲ୍ ପ୍ରିଣ୍ଟିଂ', 'मिल प्रिंटिंग', 'মিল প্ৰিণ্টিং', 'मिल प्रिंटिंग'],
+  { id: 'mill', n: ['Mill printing', 'मिल प्रिंटिंग', 'મિલ પ્રિન્ટિંગ', 'মিল প্রিন্টিং', 'ମିଲ୍ ପ୍ରିଣ୍ଟିଂ', 'मिल प्रिंटिंग', 'মিল প্ৰিণ্টিং', 'मिल प्रिंटिंग'],
     skills: ['Rotary', 'Flat bed', 'Colour kitchen', 'Screen setup'] },
-  { id: 'embroidery', icon: '🧵', n: ['Embroidery', 'कढ़ाई', 'ભરતકામ', 'এমব্রয়ডারি', 'ଏମ୍ବ୍ରୋଡରୀ', 'कढ़ाई', 'এম্ব্ৰইডাৰী', 'भरतकाम'],
+  { id: 'embroidery', n: ['Embroidery', 'कढ़ाई', 'ભરતકામ', 'এমব্রয়ডারি', 'ଏମ୍ବ୍ରୋଡରୀ', 'कढ़ाई', 'এম্ব্ৰইডাৰী', 'भरतकाम'],
     skills: ['Schiffli', 'Multi-head', 'Sequence', 'Zari'] },
-  { id: 'stitching', icon: '✂️', n: ['Stitching', 'सिलाई', 'સિલાઈ', 'সেলাই', 'ସିଲେଇ', 'सिलाई', 'চিলাই', 'शिलाई'],
+  { id: 'stitching', n: ['Stitching', 'सिलाई', 'સિલાઈ', 'সেলাই', 'ସିଲେଇ', 'सिलाई', 'চিলাই', 'शिलाई'],
     skills: ['Overlock', 'Pattern cutting', 'Lehenga', 'Kurti'] },
-  { id: 'weaving', icon: '🪡', n: ['Weaving', 'बुनाई', 'વણાટ', 'বুনন', 'ବୁଣାକାମ', 'बुनाई', 'বোৱা কাম', 'विणकाम'],
+  { id: 'weaving', n: ['Weaving', 'बुनाई', 'વણાટ', 'বুনন', 'ବୁଣାକାମ', 'बुनाई', 'বোৱা কাম', 'विणकाम'],
     skills: ['Rapier', 'Airjet', 'Jacquard', 'Dobby'] },
-  { id: 'digital', icon: '🖨️', n: ['Digital print', 'डिजिटल प्रिंट', 'ડિજિટલ પ્રિન્ટ', 'ডিজিটাল প্রিন্ট', 'ଡିଜିଟାଲ ପ୍ରିଣ୍ଟ', 'डिजिटल प्रिंट', 'ডিজিটেল প্ৰিণ্ট', 'डिजिटल प्रिंट'],
+  { id: 'digital', n: ['Digital print', 'डिजिटल प्रिंट', 'ડિજિટલ પ્રિન્ટ', 'ডিজিটাল প্রিন্ট', 'ଡିଜିଟାଲ ପ୍ରିଣ୍ଟ', 'डिजिटल प्रिंट', 'ডিজিটেল প্ৰিণ্ট', 'डिजिटल प्रिंट'],
     skills: ['Mimaki', 'Epson', 'Sublimation', 'RIP software'] },
-  { id: 'foil', icon: '✨', n: ['Foil print', 'फॉइल प्रिंट', 'ફૉઇલ પ્રિન્ટ', 'ফয়েল প্রিন্ট', 'ଫଏଲ୍ ପ୍ରିଣ୍ଟ', 'फॉइल प्रिंट', 'ফইল প্ৰিণ্ট', 'फॉइल प्रिंट'],
+  { id: 'foil', n: ['Foil print', 'फॉइल प्रिंट', 'ફૉઇલ પ્રિન્ટ', 'ফয়েল প্রিন্ট', 'ଫଏଲ୍ ପ୍ରିଣ୍ଟ', 'फॉइल प्रिंट', 'ফইল প্ৰিণ্ট', 'फॉइल प्रिंट'],
     skills: ['Hot stamping', 'Glitter', 'Heat transfer'] },
-  { id: 'dyeing', icon: '🎨', n: ['Dyeing', 'रंगाई', 'રંગાઈ', 'রং করা', 'ରଙ୍ଗ କାମ', 'रंगाई', 'ৰং কৰা', 'रंगाई'],
+  { id: 'dyeing', n: ['Dyeing', 'रंगाई', 'રંગાઈ', 'রং করা', 'ରଙ୍ଗ କାମ', 'रंगाई', 'ৰং কৰা', 'रंगाई'],
     skills: ['Reactive dyes', 'Pigment', 'Lab dip', 'Jigger'] },
-  { id: 'handwork', icon: '🤲', n: ['Handwork', 'हाथ का काम', 'હાથકામ', 'হাতের কাজ', 'ହାତ କାମ', 'हाथ के काम', 'হাতৰ কাম', 'हस्तकला'],
+  { id: 'handwork', n: ['Handwork', 'हाथ का काम', 'હાથકામ', 'হাতের কাজ', 'ହାତ କାମ', 'हाथ के काम', 'হাতৰ কাম', 'हस्तकला'],
     skills: ['Zardozi', 'Aari', 'Khatli', 'Stone work'] },
-  { id: 'yarn', icon: '🧶', n: ['Yarn', 'धागा', 'યાર્ન', 'সুতা', 'ସୂତା', 'धागा', 'সূতা', 'सूत'],
+  { id: 'yarn', n: ['Yarn', 'धागा', 'યાર્ન', 'সুতা', 'ସୂତା', 'धागा', 'সূতা', 'सूत'],
     skills: ['Warping', 'Winding', 'Twisting', 'Spinning'] },
-  { id: 'cad', icon: '💻', n: ['CAD design', 'CAD डिज़ाइन', 'CAD ડિઝાઇન', 'CAD ডিজাইন', 'CAD ଡିଜାଇନ୍', 'CAD डिज़ाइन', 'CAD ডিজাইন', 'CAD डिझाइन'],
+  { id: 'cad', n: ['CAD design', 'CAD डिज़ाइन', 'CAD ડિઝાઇન', 'CAD ডিজাইন', 'CAD ଡିଜାଇନ୍', 'CAD डिज़ाइन', 'CAD ডিজাইন', 'CAD डिझाइन'],
     skills: ['Photoshop', 'CorelDRAW', 'NedGraphics'] },
 ];
 export const LEVELS = ['helper', 'operator', 'artisan', 'master', 'supervisor', 'matcher', 'designer'];
-export const TYPES = [['permanent', '🏠'], ['daily', '📅'], ['partTime', '⏰'], ['contract', '📋']];
+export const TYPES = [['permanent', 'House'], ['daily', 'CalendarDays'], ['partTime', 'Timer'], ['contract', 'FileText']];
 export const SHIFTS = ['morning', 'evening', 'night'];
 export const PERKS = ['room', 'food', 'overtime', 'advance', 'pf', 'training', 'women', 'home'];
 export const REASONS = ['rNoPay', 'rMoney', 'rFake', 'rAbuse'];

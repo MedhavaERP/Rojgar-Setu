@@ -8,20 +8,29 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - Free (Spark) plan par hi rahe. Billing ya card malik ki manzoori ke bina kabhi na jode.
 
 ## 1. Brand
-- Header mein naam hamesha `रोज़गार सेतु`: "रोज़गार" `#0F172A`, "सेतु" `#2563EB`. Purana naam Karigar Setu nahi.
-- Subtitle: `जॉब सर्च व करियर पोर्टल`. Header mein koi domain nahi.
-- Logo: `JobSearchLogo` (blue gradient, safed briefcase, search lens).
-- Hindi heading font: Hind, phir Noto Sans Devanagari.
+- Naam: `रोज़गार सेतु`, "सेतु" indigo mein. Subtitle: `जॉब सर्च व करियर पोर्टल`.
+- **Logo** (`Mark`, file `public/logo/`): do sone ki suiyan = pul ke khambe, safed dhaaga = pul ki taar, seedhi line = raasta. Matlab: textile + setu.
+- Logo ke rang na badlein, use kheenchein ya ghumayein nahi. Dhaaga kabhi peela na ho. Kam se kam 32px. Chaaron taraf logo ki ek-chauthai jagah khaali.
+- Font: poori website mein **Anek** (har lipi ka ek hi parivaar). Doosra font na jode.
+- Emoji icon nahi; sirf Lucide line icons (`Ic`).
 
 ## 2. Design
-- Desktop par poora Naukri-style portal: 1360px container, 3 column. Phone-frame, dark theme aur mote kaale border nahi.
-- Brand ke rang `src/tokens.js` ke `NK` mein hain. CSS inhi ko istemal kare.
-- Home par ye sab rahe: search, live ginti, bharti wali milein, hunar chips, 3-column list, WhatsApp section, suraksha, raay, 5-column footer.
+| Kaam | Rang |
+|---|---|
+| Hero, WhatsApp patti | Neel `#121A5C` |
+| Button, link | Indigo `#2B3BCB` |
+| Sabse khaas button (काम पोस्ट करें) | Haldi `#FFB31A`, gehre akshar |
+| Akshar | Syahi `#12163A` |
+| Background | `#F5F6FA`, card safed |
+- Rang `src/tokens.js` se lein. Haldi rang kam hi istemal ho, tabhi khaas lagta hai.
+- Har hunar ka apna kapda hai (`Swatch.jsx`), jise bina padhe pehchana ja sake. Kaam aur mil par kapda, insaan par naam ke akshar.
+- 1360px container, 3 column, 18px gol kone, halki chhaya. Phone-frame, dark theme aur mote kaale border nahi.
+- Home: search aur sui-dhaage ka pul, live ginti, milein, hunar, 3-column list, WhatsApp, suraksha, raay, footer.
 
 ## 3. Header
-- Height 72px. Brand kabhi do line mein na toote aur na kate.
-- Order: logo + naam, line, जॉब्स, कारीगर डायरेक्टरी (ginti), ⚡ आज के तुरंत काम. Right: bhasha, एडमिन, लॉगिन / रजिस्टर, + काम पोस्ट करें.
-- Jagah kam ho to: 1340px par एडमिन sirf icon, 1180px par रजिस्टर login box ke andar, 1000px se neeche bottom bar.
+- Height 72px. Brand kabhi na toote aur na kate.
+- Order: logo + naam, जॉब्स, कारीगर डायरेक्टरी (ginti), आज के तुरंत काम. Right: bhasha, एडमिन, लॉगिन / रजिस्टर, काम पोस्ट करें.
+- Jagah kam ho to pehle एडमिन sirf icon, phir रजिस्टर login box ke andar, 1100px se neeche bottom bar. Bengali aur Odia mein ye pehle hota hai.
 - Har badlav ke baad 1366, 1280, 1180, 1024, 768, 390 aur 360px par sabhi 8 bhashaon mein dekho.
 
 ## 4. Bhasha
@@ -82,10 +91,11 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 | Admin seedha khulta tha | Demo admin alag box se | Live mein asli admin login lagega. |
 | Reliance, Arvind, Welspun; 8,500+; STA/SGCCI; toll-free | Hataye gaye | Pakke saboot ke bina daava nahi. |
 | WhatsApp alert signup | WhatsApp mein aaj ke kaam ki list khulti hai | Apne aap message bhejne ke liye alag service chahiye. |
-| Hind weight 800 | 700 | Hind mein 800 hota hi nahi. |
+| Neela briefcase logo, `#2563EB`, coral button, Hind font, emoji | Sui-dhaage ka pul, neel aur haldi, Anek, line icons | Malik ne top-brand level ka look maanga. |
 
 ## 10. Faislon ki diary
 - 2026-12-26: Dark version hataya, blue portal design apnaya.
 - 2026-12-26: Hosting ke liye Firebase Hosting ka plan. Deploy "go" ka intezaar kar raha hai.
 - 2026-12-26: Malik ne Stage 1 ke liye "go" diya. Maqsad: training aur samaj ki madad. Deploy `scripts/deploy.sh` se: pehle 7 din ka test link, phir malik ke "yes" par live.
 - 2026-12-26: Live se pehle poora audit; mili galtiyan theek ki gayi. Deploy Monday ko malik karenge.
+- 2026-12-26: Naya logo, rang, font aur poora look (malik ke kehne par).

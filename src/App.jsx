@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { reduce, load, persist, KEY, me, isWorker, isEmployer, job, findWorkers } from './store.js';
 import { LANGS, HTML_LANG } from './i18n.js';
-import { Ctx, Brand, Btn, useApp } from './ui.jsx';
+import { Ctx, Brand, Ic, useApp } from './ui.jsx';
 import { JobsPage, blank } from './Jobs.jsx';
 import { WorkersPage, PostPage, MyPage, Footer } from './Pages.jsx';
 import { ModalFor } from './Modals.jsx';
@@ -67,28 +67,28 @@ function Portal() {
     <>
       <header className="top"><div className="box">
         <div className="left">
-          <Brand size={38} onClick={() => { setF(blank); go('jobs'); }} />
+          <Brand size={42} onClick={() => { setF(blank); go('jobs'); }} />
           <span className="divider" />
           <nav>
             <button type="button" aria-current={tab === 'jobs' && !urgent ? 'page' : undefined} onClick={() => { setF(blank); go('jobs'); }}>{t('navJobs')}</button>
             <button type="button" aria-current={tab === 'workers' ? 'page' : undefined} onClick={() => go('workers')}>{t('navWorkers')}<i>{count}</i></button>
-            <button type="button" aria-current={urgent ? 'page' : undefined} onClick={() => show({ urgent: true })}>⚡ {t('todaysUrgent')}</button>
+            <button type="button" aria-current={urgent ? 'page' : undefined} onClick={() => show({ urgent: true })}><Ic n="Zap" /> {t('todaysUrgent')}</button>
           </nav>
         </div>
         <div className="right">
-          <label className="lang"><span aria-hidden="true">🌐</span>
+          <label className="lang"><span aria-hidden="true"><Ic n="Globe" /> </span>
             <select value={s.lang} aria-label={t('language')} onChange={(e) => { const l = LANGS.find((x) => x.code === e.target.value); act({ type: 'lang', lang: l.code }); toast(`${l.label} ✓`); }}>
               {LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.label}</option>)}
             </select></label>
-          <button type="button" className="pill admin-link" onClick={admin} aria-label={t('admin')}>⚙️ <span>{t('admin')}</span></button>
+          <button type="button" className="pill admin-link" onClick={admin} aria-label={t('admin')}><Ic n="Settings" /> <span>{t('admin')}</span></button>
           {u ? <>
-            <button type="button" className="pill me" onClick={() => open({ k: 'profile' })}>{isWorker(u) ? '👤' : '🏭'} <span>{u.name}</span>{alerts > 0 && <i className="dot">{alerts}</i>}</button>
+            <button type="button" className="pill me" onClick={() => open({ k: 'profile' })}>{isWorker(u) ? <Ic n="UserRound" /> : <Ic n="Factory" />} <span>{u.name}</span>{alerts > 0 && <i className="dot">{alerts}</i>}</button>
             <button type="button" className="pill out" onClick={() => { act({ type: 'logout' }); go('jobs'); toast(t('signOut')); }}>{t('signOut')}</button>
           </> : <>
             <button type="button" className="pill login" onClick={() => open({ k: 'auth', tab: 'worker' })}>{t('signIn')}</button>
             <button type="button" className="pill reg" onClick={() => open({ k: 'auth', tab: 'register' })}>{t('register')}</button>
           </>}
-          <button type="button" className="pill post" onClick={() => go('post')}>+ {t('navPostJob')}</button>
+          <button type="button" className="pill post" onClick={() => go('post')}><Ic n="Plus" /> {t('navPostJob')}</button>
         </div>
       </div></header>
 
@@ -101,8 +101,8 @@ function Portal() {
       <Footer admin={admin} />
 
       <nav className="bottom">
-        {[['jobs', '💼', t('navJobs')], ['workers', '👥', t('karigar')], ['post', '📢', t('navPostJob')]].map(([k, i, l]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => { if (k === 'jobs') setF(blank); go(k); }}><span>{i}</span>{l}</button>)}
-        <button type="button" onClick={admin}><span>⚙️</span>{t('admin')}</button>
+        {[['jobs', <Ic n="BriefcaseBusiness" />, t('navJobs')], ['workers', <Ic n="Users" />, t('karigar')], ['post', <Ic n="Plus" />, t('navPostJob')]].map(([k, i, l]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => { if (k === 'jobs') setF(blank); go(k); }}><span>{i}</span>{l}</button>)}
+        <button type="button" onClick={admin}><span><Ic n="Settings" /> </span>{t('admin')}</button>
       </nav>
     </>
   );
