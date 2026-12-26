@@ -1,0 +1,241 @@
+import { SECTORS, seed, placeAll } from './data.js';
+import { STR } from './i18n.js';
+
+export const KEY = 'rojgar-setu';
+export const DAYS = 26; // working days used for the monthly estimate
+export const isEmployer = (u) => u?.role === 'vendor' || u?.role === 'company';
+export const isWorker = (u) => u?.role === 'karigar' || u?.role === 'staff';
+const byId = (list, id) => list.find((x) => x.id === id);
+export const user = (s, id) => byId(s.users, id);
+export const job = (s, id) => byId(s.jobs, id);
+export const me = (s) => user(s, s.me);
+
+/* ── Selectors ── */
+export const sectors = (s) => [...SECTORS, ...s.types];
+export const sector = (s, id) => byId(sectors(s), id) || { id, c: '#6B7280', n: [id || '—'] };
+export const monthly = (x) => (x.per === 'month' ? x.wage : x.per === 'day' ? x.wage * DAYS : null);
+export const hiredCount = (s, jobId) => s.apps.filter((a) => a.job === jobId && a.status === 'hired').length;
+export const places = (s, j) => Math.max(0, j.n - hiredCount(s, j.id));
+export const jobState = (s, j) => (j.closed ? 'closed' : places(s, j) === 0 ? 'filled' : 'open');
+export const isLive = (s, j) => jobState(s, j) === 'open' && !user(s, j.by)?.suspended;
+
+export function rating(s, id) {
+  const base = user(s, id)?.baseRating;
+  const own = s.reviews.filter((r) => r.to === id);
+  const count = (base?.[1] || 0) + own.length;
+  if (!count) return null;
+  const sum = (base ? base[0] * base[1] : 0) + own.reduce((n, r) => n + r.stars, 0);
+  return { avg: Math.round((sum / count) * 10) / 10, count };
+}
+
+// Who may see a phone number. A hidden number needs an accepted request or a hire between the two.
+export function canSeePhone(s, viewerId, ownerId) {
+  const o = user(s, ownerId);
+  if (!o) return false;
+  if (!o.private || viewerId === ownerId || user(s, viewerId)?.role === 'admin') return true;
+  return s.contacts.some((c) => c.from === viewerId && c.to === ownerId && c.status === 'accepted')
+    || s.apps.some((a) => a.status === 'hired' && a.worker === ownerId && job(s, a.job)?.by === viewerId);
+}
+
+const norm = (x) => x.toLowerCase().normalize('NFC');
+const hit = (q, words) => {
+  const text = norm(words.filter(Boolean).join(' '));
+  return norm(q).split(/\s+/).filter(Boolean).every((w) => text.includes(w));
+};
+
+export function findJobs(s, f = {}) {
+  const list = s.jobs.filter((j) => {
+    if (!isLive(s, j)) return false;
+    if (f.city && j.city !== f.city) return false;
+    if (f.sector && j.sector !== f.sector) return false;
+    if (f.type && j.type !== f.type) return false;
+    if (f.urgent && !j.urgent) return false;
+    return !f.q || hit(f.q, [user(s, j.by)?.name, ...sector(s, j.sector).n, ...(STR[j.level] || []), ...placeAll(j.area), ...placeAll(j.city)]);
+  });
+  if (f.bestPay) return list.sort((a, b) => (monthly(b) ?? -1) - (monthly(a) ?? -1));
+  return list.sort((a, b) => b.at - a.at);
+}
+
+export function findWorkers(s, f = {}) {
+  return s.users.filter((u) => {
+    if (!isWorker(u) || u.suspended) return false;
+    if (f.city && u.city !== f.city) return false;
+    if (f.sector && u.sector !== f.sector) return false;
+    if (f.free && !u.available) return false;
+    return !f.q || hit(f.q, [u.name, ...u.skills, ...sector(s, u.sector).n, ...placeAll(u.area), ...placeAll(u.city)]);
+  }).sort((a, b) => b.available - a.available || (rating(s, b.id)?.avg || 0) - (rating(s, a.id)?.avg || 0));
+}
+
+export function flagged(s) {
+  return s.users.filter((u) => u.role !== 'admin' && !u.suspended).map((u) => {
+    const reports = s.reports.filter((r) => r.about === u.id && r.status === 'open');
+    const r = rating(s, u.id);
+    const low = !!r && r.avg < 2 && u.clearedAt === undefined;
+    return { user: u, reports, low };
+  }).filter((f) => f.low || f.reports.length);
+}
+
+export const validPhone = (p) => /^[6-9]\d{9}$/.test(p);
+
+/* ── Reducer: every change to the app goes through here ── */
+const patch = (list, id, p) => list.map((x) => (x.id === id ? { ...x, ...p } : x));
+
+export function reduce(s, a, now = Date.now()) {
+  const id = () => 'n' + (s.seq + 1);
+  const next = (o) => ({ ...s, seq: s.seq + 1, ...o });
+  const who = me(s);
+  switch (a.type) {
+    case 'lang': return { ...s, lang: a.lang };
+    case 'theme': return { ...s, theme: a.theme };
+    case 'login': return user(s, a.id) && !user(s, a.id).suspended ? { ...s, me: a.id } : s;
+    case 'logout': return { ...s, me: null };
+    case 'reset': return { ...seed(now), lang: s.lang, theme: s.theme };
+    case 'register': {
+      if (!validPhone(a.user.phone) || s.users.some((u) => u.phone === a.user.phone)) return s;
+      if (!['karigar', 'staff', 'vendor', 'company'].includes(a.user.role)) return s;
+      const u = { langs: [], skills: [], area: '', exp: 0, available: true, private: false, ...a.user,
+        id: id(), verified: false, suspended: false, baseRating: null, joined: now };
+      return next({ users: [...s.users, u], me: u.id });
+    }
+    case 'profile': {
+      const { name, city, area, sector: sec, exp, skills, wage, per, available, private: priv } = { ...who, ...a.p };
+      return who ? { ...s, users: patch(s.users, who.id, { name, city, area, sector: sec, exp, skills, wage, per, available, private: priv }) } : s;
+    }
+    case 'postJob': {
+      if (!isEmployer(who) || !(a.job.wage > 0) || !(a.job.n > 0)) return s;
+      return next({ jobs: [{ note: '', ...a.job, id: id(), by: who.id, closed: false, at: now }, ...s.jobs] });
+    }
+    case 'editJob': {
+      const j = job(s, a.id);
+      return j?.by === who?.id ? { ...s, jobs: patch(s.jobs, a.id, { ...a.job, id: j.id, by: j.by, at: j.at }) } : s;
+    }
+    case 'closeJob': return job(s, a.id)?.by === who?.id ? { ...s, jobs: patch(s.jobs, a.id, { closed: a.closed }) } : s;
+    case 'save': {
+      const mine = s.saved[s.me] || [];
+      return { ...s, saved: { ...s.saved, [s.me]: mine.includes(a.id) ? mine.filter((x) => x !== a.id) : [...mine, a.id] } };
+    }
+    case 'apply': {
+      const j = job(s, a.id);
+      if (!isWorker(who) || !j || !isLive(s, j)) return s;
+      const old = s.apps.find((x) => x.job === a.id && x.worker === who.id);
+      if (old) return old.status === 'withdrawn' ? { ...s, apps: patch(s.apps, old.id, { status: 'applied', at: now }) } : s;
+      return next({ apps: [...s.apps, { id: id(), job: a.id, worker: who.id, status: 'applied', at: now }] });
+    }
+    case 'invite': {
+      const j = job(s, a.job);
+      if (j?.by !== who?.id || !isLive(s, j) || s.apps.some((x) => x.job === a.job && x.worker === a.worker)) return s;
+      return next({ apps: [...s.apps, { id: id(), job: a.job, worker: a.worker, status: 'invited', at: now }] });
+    }
+    case 'appStatus': {
+      const x = byId(s.apps, a.id);
+      if (!x) return s;
+      const j = job(s, x.job);
+      const boss = j?.by === who?.id, mine = x.worker === who?.id;
+      const ok = (boss && ['applied', 'shortlisted'].includes(x.status) && ['shortlisted', 'hired', 'rejected'].includes(a.status))
+        || (mine && x.status === 'invited' && ['hired', 'declined'].includes(a.status))
+        || (mine && ['applied', 'shortlisted'].includes(x.status) && a.status === 'withdrawn');
+      if (!ok || (a.status === 'hired' && jobState(s, j) !== 'open')) return s;
+      return { ...s, apps: patch(s.apps, a.id, { status: a.status, at: now }) };
+    }
+    case 'review': {
+      const x = byId(s.apps, a.app);
+      if (x?.status !== 'hired' || !(a.stars >= 1 && a.stars <= 5)) return s;
+      const boss = job(s, x.job)?.by;
+      const to = who?.id === boss ? x.worker : who?.id === x.worker ? boss : null;
+      if (!to || s.reviews.some((r) => r.app === a.app && r.from === who.id)) return s;
+      return next({ reviews: [...s.reviews, { id: id(), app: a.app, from: who.id, to, stars: a.stars, text: (a.text || '').trim(), at: now }] });
+    }
+    case 'askContact':
+      if (!isEmployer(who) || s.contacts.some((c) => c.from === who.id && c.to === a.id && c.status !== 'declined')) return s;
+      return next({ contacts: [...s.contacts, { id: id(), from: who.id, to: a.id, status: 'pending', at: now }] });
+    case 'answerContact': return byId(s.contacts, a.id)?.to === who?.id ? { ...s, contacts: patch(s.contacts, a.id, { status: a.status }) } : s;
+    case 'report':
+      if (!who || s.reports.some((r) => r.from === who.id && r.about === a.about && r.status === 'open')) return s;
+      return next({ reports: [...s.reports, { id: id(), from: who.id, about: a.about, reason: a.reason, status: 'open', at: now }] });
+    case 'askType':
+      if (!who || !a.text.trim()) return s;
+      return next({ typeRequests: [...s.typeRequests, { id: id(), from: who.id, text: a.text.trim().slice(0, 60), status: 'pending', at: now }] });
+  }
+  if (who?.role !== 'admin') return s;
+  switch (a.type) {
+    case 'answerType': {
+      const q = byId(s.typeRequests, a.id);
+      if (q?.status !== 'pending') return s;
+      const dupe = sectors(s).some((x) => x.n.some((n) => norm(n) === norm(q.text)));
+      const types = a.ok && !dupe ? [...s.types, { id: 't-' + q.id, c: '#6B6F8D', n: [q.text] }] : s.types;
+      return { ...s, types, typeRequests: patch(s.typeRequests, a.id, { status: a.ok ? 'approved' : 'rejected' }) };
+    }
+    case 'suspend': return a.id === 'admin' ? s : { ...s, users: patch(s.users, a.id, { suspended: a.on }), reports: a.on ? closeReports(s, a.id) : s.reports };
+    case 'clearFlag': return { ...s, users: patch(s.users, a.id, { clearedAt: now }), reports: closeReports(s, a.id) };
+    case 'verify': return { ...s, users: patch(s.users, a.id, { verified: a.on }) };
+    case 'import': {
+      let seq = s.seq;
+      const add = a.rows.map((r) => ({ langs: [], skills: [], available: true, private: false, per: 'day', ...r,
+        id: 'n' + ++seq, verified: false, suspended: false, baseRating: null, joined: now }));
+      return { ...s, seq, users: [...s.users, ...add] };
+    }
+  }
+  return s;
+}
+const closeReports = (s, id) => s.reports.map((r) => (r.about === id && r.status === 'open' ? { ...r, status: 'closed' } : r));
+
+/* ── CSV ── */
+export function parseCSV(text) {
+  const rows = [[]]; let cell = '', quoted = false;
+  const src = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (quoted) { if (c === '"') { if (src[i + 1] === '"') { cell += '"'; i++; } else quoted = false; } else cell += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ',') { rows.at(-1).push(cell.trim()); cell = ''; }
+    else if (c === '\n') { rows.at(-1).push(cell.trim()); cell = ''; rows.push([]); }
+    else cell += c;
+  }
+  rows.at(-1).push(cell.trim());
+  return rows.filter((r) => r.some(Boolean));
+}
+
+export const CSV_COLUMNS = ['name', 'role', 'phone', 'sector', 'city', 'area', 'experience', 'wage', 'per', 'skills'];
+export const CSV_TEMPLATE = `${CSV_COLUMNS.join(',')}\nAsha Kumari,karigar,,embroidery,Surat,Katargam,3,600,day,Zari;Sequence\nOm Yarns,vendor,,yarn,Surat,Udhna,,,,`;
+
+export function checkImport(s, text) {
+  const [head = [], ...rows] = parseCSV(text);
+  const col = Object.fromEntries(head.map((h, i) => [h.toLowerCase(), i]));
+  const missing = ['name', 'role', 'sector', 'city'].filter((c) => !(c in col));
+  if (missing.length) return { good: [], bad: [{ line: 1, why: `Missing column: ${missing.join(', ')}` }] };
+  const phones = new Set(s.users.map((u) => u.phone).filter(Boolean));
+  const good = [], bad = [];
+  rows.forEach((r, i) => {
+    const get = (c) => (c in col ? r[col[c]] || '' : '');
+    const sec = sectors(s).find((x) => x.id === get('sector').toLowerCase() || norm(x.n[0]) === norm(get('sector')));
+    const role = get('role').toLowerCase(), phone = get('phone').replace(/\D/g, '').slice(-10);
+    const wage = Number(get('wage').replace(/[₹,\s]/g, '')) || 0, exp = Number(get('experience')) || 0;
+    const why = !get('name') ? 'Name is empty'
+      : !['karigar', 'staff', 'vendor', 'company'].includes(role) ? `Unknown role "${get('role')}"`
+      : !sec ? `Unknown sector "${get('sector')}"`
+      : !get('city') ? 'City is empty'
+      : get('phone') && !validPhone(phone) ? `Bad phone number "${get('phone')}"`
+      : phone && phones.has(phone) ? 'Phone number already registered'
+      : wage < 0 || exp < 0 ? 'Wage and experience cannot be negative' : '';
+    if (why) return bad.push({ line: i + 2, why });
+    if (phone) phones.add(phone);
+    good.push({ name: get('name'), role, phone, sector: sec.id, city: get('city'), area: get('area'), exp, wage,
+      per: ['day', 'month', 'piece'].includes(get('per')) ? get('per') : 'day', skills: get('skills').split(';').map((x) => x.trim()).filter(Boolean) });
+  });
+  return { good, bad };
+}
+
+export function exportCSV(s) {
+  // A leading = + - @ would run as a formula when opened in Excel.
+  const cell = (v) => { let x = String(v ?? ''); if (/^[=+\-@\t]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
+  const rows = s.users.filter((u) => u.role !== 'admin').map((u) =>
+    [u.name, u.role, u.phone, u.sector, u.city, u.area, u.exp, u.wage, u.per, (u.skills || []).join(';')].map(cell).join(','));
+  return [CSV_COLUMNS.join(','), ...rows].join('\n');
+}
+
+/* ── Storage ── */
+export function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.v === 1) return s; } catch { /* blocked or damaged: start fresh */ }
+  return seed();
+}
+export function persist(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: keep working in memory */ } }
