@@ -77,7 +77,7 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - Stage 1 (demo live): "training site, sample data" wala note likha rahe. Asli karigaron ko register karne ke liye na kaho, kyunki data ek hi phone mein rehta hai.
 - Stage 2 (asli launch) se pehle ye sab zaroori:
   - shared database, aur `reduce` wale saare check server par (Firestore Security Rules) bhi
-  - asli OTP ya Google login; code 1234 band
+  - asli Google login (OTP baad mein); code 1234 band
   - admin ka alag asli login; sample admin aur sample data hata do
   - phone number sirf unhe mile jinhe haq hai; public list mein kabhi nahi
   - privacy policy, terms aur data delete karne ka tareeka
@@ -109,3 +109,65 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - 2026-12-26: Live se pehle poora audit; mili galtiyan theek ki gayi. Deploy Monday ko malik karenge.
 - 2026-12-26: Naya logo, rang, font aur poora look (malik ke kehne par).
 - 2026-12-26: Kaam karne ka tareeka tay hua (section 0A). Play Store app par baat shuru; sawal pooche gaye, kaam "go ahead" ke baad.
+- 2026-12-26: Admin sirf malik, login Google, Play Store Stage 2 ke baad malik ke naam par. Plan section 11 mein likha gaya.
+
+## 11. Action plan: Stage 2 aur Play Store
+Har charan ke ant mein **ruko**: malik ka "go ahead" mile tabhi agla charan. Abhi sirf plan likha hai, kuchh bana nahi hai.
+
+### Tay ho chuke faisle
+- Kram: website demo, phir Stage 2, phir Play Store.
+- Play Store account malik ke apne naam par. Admin sirf malik.
+- Login: Google. OTP baad mein, alag manzoori se. iPhone app abhi nahi.
+- Kharcha: sirf Play Store ki fees. Firebase free plan, card nahi.
+- Testing: malik 15-20 log jodenge.
+
+### Charan 1: Website demo live (Monday)
+- Malik: free Firebase project, Project ID dena, test link dekhna, live ke liye `yes`.
+- Claude: taiyar command, live link ki jaanch.
+- **Poora kab:** link do alag phone par khule, awaaz, Call aur WhatsApp button chalein.
+
+### Charan 2: Shared database aur asli login
+Claude banayega:
+1. Google login. Pehli baar naam, kaam, shahar, phone number aur "meri umar 18 ya zyada hai".
+2. Firestore database: log, kaam, arziyan, raay, number maangna, shikayat.
+3. Phone number alag band jagah mein. Sirf khud, admin, ya jise karigar ne haan kahi ho, wahi dekh sake.
+4. `src/store.js` ke saare niyam Firestore Security Rules mein bhi, taaki koi app ko chhod kar seedha database na badal sake.
+5. Admin sirf malik ka Google account. Uska email code ya GitHub mein nahi likha jayega; Firebase console se set hoga.
+6. App aur website dono se account delete. Privacy policy aur niyam ke page.
+7. Sample log aur kaam hatana, "training site" wale note badalna, `noindex` hatana, code 1234 band.
+8. Ek baar mein 20 kaam load, taaki free limit bache.
+
+Malik karenge: Firebase mein Google login chalu karna (click ke steps milenge), madad wala alag email banana, privacy policy padhna.
+- **Poora kab:** ek phone ka job doosre phone par dikhe; doosre ka number chori se na khule; admin panel kisi aur se na khule; delete karne par data sach mein hate; Security Rules ke test pass.
+
+### Charan 3: Chhote group ka istemal
+- 15-20 log: lagbhag 12-15 karigar aur 3-5 mil. Kam se kam 2 hafte.
+- Malik har `✓` se pehle phone karke jaanche. Hafte mein ek baar admin se CSV copy rakhe (free plan mein apne aap backup nahi).
+- Claude galtiyan theek kare; har bhasha ek jaankar padhe.
+- **Poora kab:** kam se kam 5 asli kaam par arzi aur 2 hire bina madad ke ho jayein, aur koi badi galti baaki na ho.
+
+### Charan 4: Android app
+- Pehle website ka pakka address tay ho (`web.app` ya apna domain). App usi se judta hai; baad mein badalna mushkil hai.
+- Claude: website ko app ka roop (Trusted Web Activity), icon, store ke photo aur likhawat Hindi aur English mein, Data safety form ke jawab ka draft.
+- Malik: Play Console account, fees, pehchan ki jaanch. App ki signing key malik ke paas surakshit rahe, GitHub par kabhi nahi.
+- **Poora kab:** app phone mein bina browser patti ke khule, login aur Call chale.
+
+### Charan 5: Play Store
+1. Closed testing: 12 se zyada log, 14 din lagataar, app sach mein chalayein.
+2. Production ki arzi, Google ki jaanch.
+3. Pehle thode logon ko, phir sabko.
+- **Poora kab:** app Play Store par naam se mile aur install ho.
+
+### Khatre aur bachav
+| Khatra | Bachav |
+|---|---|
+| Free limit (50,000 read roz) khatam, us din database ruk jaye | Kam data load, hafte mein usage dekhna, badhne par malik se poochhna |
+| Jhoothi mil ya paisa maangne wala | Admin ki jaanch, shikayat, turant band |
+| Galat phone number | `✓` sirf phone karke |
+| Bachchon se kaam | 18+ zaroori, shikayat par turant band |
+| Google app reject kare | Charan 3 poora kiye bina app na bheje |
+| Tester chhod dein | 12 ki jagah 15-20 log |
+| Data kho jaye | Hafte ki CSV copy |
+
+### Agla kadam
+Charan 1, Monday. Malik Project ID bhejenge.
