@@ -3,6 +3,10 @@
 Is project ke saare rules yahan likhe hain. Naya faisla ho to pehle yahan likho, phir code badlo.
 Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo section 9 mein wajah ke saath hai.
 
+## 0. Maqsad
+- Ye website training aur samaj ki madad ke liye hai. Kamai ke liye nahi: koi fees nahi, koi vigyapan nahi.
+- Free (Spark) plan par hi rahe. Billing ya card malik ki manzoori ke bina kabhi na jode.
+
 ## 1. Brand
 - Header mein naam hamesha `रोज़गार सेतु`: "रोज़गार" `#0F172A`, "सेतु" `#2563EB`. Purana naam Karigar Setu nahi.
 - Subtitle: `जॉब सर्च व करियर पोर्टल`. Header mein koi domain nahi.
@@ -39,7 +43,7 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 ## 6. Bharosa aur suraksha
 - Karigar ke liye 100% muft. Fraud alert footer mein laal rang mein.
 - Jhoothe daave nahi: asli company ka naam bina likhit anumati ke nahi, banayi hui ginti, raay, helpline ya sanstha ka samarthan nahi.
-- Ginti hamesha asli data se bane. Sample data par "डेमो साइट" likha rahe.
+- Ginti hamesha asli data se bane. Sample data par "training site, sample data" wala note likha rahe.
 - `✓` ka matlab: admin ne khud jaancha. GST number ka sahi format hona jaanch nahi hai.
 - Chhipa hua phone number karigar ki haan ke bina na dikhe.
 - Sample mein kabhi phone number mat likho; wo kisi asli insaan ka ho sakta hai.
@@ -52,7 +56,7 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 ## 8. Live karne ke niyam
 - Malik ke "go" ke bina kuchh live nahi hoga.
 - Pehle preview link, malik ki manzoori, phir live.
-- Stage 1 (demo live): "डेमो साइट" likha rahe. Asli karigaron ko register karne ke liye na kaho, kyunki data ek hi phone mein rehta hai.
+- Stage 1 (demo live): "training site, sample data" wala note likha rahe. Asli karigaron ko register karne ke liye na kaho, kyunki data ek hi phone mein rehta hai.
 - Stage 2 (asli launch) se pehle ye sab zaroori:
   - shared database, aur `reduce` wale saare check server par (Firestore Security Rules) bhi
   - asli OTP ya Google login; code 1234 band
@@ -76,3 +80,4 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 ## 10. Faislon ki diary
 - 2026-12-26: Dark version hataya, blue portal design apnaya.
 - 2026-12-26: Hosting ke liye Firebase Hosting ka plan. Deploy "go" ka intezaar kar raha hai.
+- 2026-12-26: Malik ne Stage 1 ke liye "go" diya. Maqsad: training aur samaj ki madad. Deploy `scripts/deploy.sh` se: pehle 7 din ka test link, phir malik ke "yes" par live.

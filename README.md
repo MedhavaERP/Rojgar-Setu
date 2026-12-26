@@ -14,6 +14,10 @@ npm run build:single  # one HTML file that opens by double-click, in dist-single
 
 Sign in with any 10-digit mobile number and code `1234`, or use a sample account from the login box.
 
+## Put it online
+
+In Google Cloud Shell: `bash scripts/deploy.sh PROJECT_ID` gives a 7-day test link; add `live` to make it public.
+
 ## Where things are
 
 | File | What it holds |
