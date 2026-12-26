@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { STR, LANGS, ago } from './i18n.js';
 import { SECTORS, seed } from './data.js';
-import { reduce, findJobs, findWorkers, rating, canSeePhone, job, jobState, flagged, checkImport, exportCSV, parseCSV, monthly, sectors, me } from './store.js';
+import { reduce, findJobs, findWorkers, rating, canSeePhone, job, jobState, flagged, checkImport, exportCSV, parseCSV, monthly, sectors, me, validGst, payBySector, topMills } from './store.js';
 
 const run = (s, ...acts) => acts.reduce((x, a) => reduce(x, a), s);
 const as = (id, s = seed()) => run(s, { type: 'login', id });
-const J = { sector: 'yarn', level: 'helper', wage: 600, per: 'day', type: 'daily', n: 1, exp: 0, city: 'Surat', area: 'Udhna', shifts: [], perks: [], urgent: false };
+const J = { sector: 'yarn', level: 'helper', skills: [], wage: 600, per: 'day', type: 'daily', n: 1, exp: 0, city: 'Surat', area: 'Udhna', shifts: [], perks: [], urgent: false };
 
 describe('translations', () => {
   it('has every string in every language, with the same placeholders', () => {
@@ -42,7 +42,7 @@ describe('hiring', () => {
   it('lets a worker accept an offer, but not once the job is closed', () => {
     const acc = { type: 'appStatus', id: 'a4', status: 'hired' };
     expect(run(as('w1'), acc).apps.find((a) => a.id === 'a4').status).toBe('hired');
-    const closed = run(as('e6'), { type: 'closeJob', id: 'j6', closed: true }, { type: 'login', id: 'w1' }, acc);
+    const closed = run(as('e4'), { type: 'closeJob', id: 'j6', closed: true }, { type: 'login', id: 'w1' }, acc);
     expect(closed.apps.find((a) => a.id === 'a4').status).toBe('invited');
   });
 });
@@ -50,10 +50,10 @@ describe('hiring', () => {
 describe('search', () => {
   it('finds the same job by its Hindi, Bengali and English name', () => {
     const s = seed();
-    for (const q of ['कढ़ाई', 'এমব্রয়ডারি', 'embroidery', 'कतारगाम']) expect(findJobs(s, { q }).map((j) => j.id), q).toContain('j1');
+    for (const q of ['कढ़ाई', 'এমব্রয়ডারি', 'embroidery', 'कतारगाम']) expect(findJobs(s, { q }).map((j) => j.id), q).toContain('j2');
   });
   it('compares daily and monthly wages fairly', () => {
-    const pay = findJobs(seed(), { bestPay: true }).map(monthly);
+    const pay = findJobs(seed(), { sort: 'highest' }).map(monthly);
     expect(pay.at(-1)).toBe(null);
     expect(pay.slice(0, -1)).toEqual([...pay.slice(0, -1)].sort((a, b) => b - a));
   });
@@ -87,15 +87,37 @@ describe('privacy and admin', () => {
   });
 });
 
+describe('portal numbers', () => {
+  it('every filter gives matching jobs, and saved lists keep filled ones', () => {
+    const s = seed();
+    for (const exp of ['0', '1', '3', '5']) expect(findJobs(s, { exp }).length, exp).toBeGreaterThan(0);
+    expect(findJobs(s, { exp: '5' }).every((j) => j.exp >= 5)).toBe(true);
+    expect(findJobs(s, { place: 'सूरत' }).every((j) => j.city === 'Surat')).toBe(true);
+    const closed = { ...s, jobs: s.jobs.map((j) => ({ ...j, closed: true })) };
+    expect(findJobs(closed)).toHaveLength(0);
+    expect(findJobs(closed, { only: ['j1'] })).toHaveLength(1);
+  });
+  it('mills listed as hiring really have open jobs', () => {
+    const s = seed();
+    for (const { u, open } of topMills(s)) { expect(open).toBeGreaterThan(0); expect(findJobs(s, { by: u.id }).length).toBeGreaterThan(0); }
+    expect(payBySector(s).find((p) => p.id === 'mill')).toEqual({ id: 'mill', min: 13000, max: 22000 });
+  });
+  it('logged-out visitors cannot change anything', () => {
+    const s = seed();
+    for (const a of [{ type: 'save', id: 'j1' }, { type: 'apply', id: 'j1' }, { type: 'postJob', job: J }, { type: 'report', about: 'e1' }, { type: 'askVerify' }, { type: 'suspend', id: 'e1', on: true }]) expect(run(s, a), a.type).toBe(s);
+  });
+  it('checks the shape of a GST number', () => { expect(validGst('24ABCDE1234F1Z5')).toBe(true); expect(validGst('24ABC')).toBe(false); });
+});
+
 describe('csv', () => {
   it('imports good rows and explains bad ones', () => {
-    const { good, bad } = checkImport(seed(), 'name,role,phone,sector,city,wage\n"Rao, Anil",karigar,9000000001,embroidery,Surat,"1,200"\nX,king,,mill,Surat,1\nY,staff,123,mill,Surat,1\nZ,staff,9000000001,mill,Surat,1');
-    expect(good).toMatchObject([{ name: 'Rao, Anil', wage: 1200 }]);
+    const { good, bad } = checkImport(seed(), 'name,phone,sector,city,wage\n"Rao, Anil",9000000001,embroidery,Surat,"1,200"\nX,,rockets,Surat,1\nY,123,mill,Surat,1\nZ,9000000001,mill,Surat,1', 'karigar');
+    expect(good).toMatchObject([{ name: 'Rao, Anil', wage: 1200, role: 'karigar' }]);
     expect(bad.map((b) => b.line)).toEqual([3, 4, 5]);
   });
   it('round-trips and defuses spreadsheet formulas', () => {
-    const s = run(as('admin'), { type: 'import', rows: [{ name: '=1+1', role: 'staff', sector: 'mill', city: 'Surat' }] });
-    expect(exportCSV(s)).toContain("'=1+1");
-    expect(parseCSV(exportCSV(s))).toHaveLength(s.users.length);
+    const s = run(as('admin'), { type: 'import', rows: [{ name: '=1+1', role: 'karigar', sector: 'mill', city: 'Surat' }] });
+    expect(exportCSV(s, 'karigar')).toContain("'=1+1");
+    expect(parseCSV(exportCSV(s, 'karigar'))).toHaveLength(9);
   });
 });

@@ -1,5 +1,5 @@
 // Page: network first, so updates arrive. Hashed files: cache first, so a repeat visit works with no signal.
-const CACHE = 'rojgar-setu-1';
+const CACHE = 'rojgar-setu-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));

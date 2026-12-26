@@ -1,94 +1,79 @@
 import { useState } from 'react';
-import { useApp, Btn, Tag, Icon, Stars, SearchBox, Chip, Empty } from './ui.jsx';
-import { user, sectors, sector, isWorker, isEmployer, isLive, places, flagged, checkImport, exportCSV, CSV_TEMPLATE } from './store.js';
+import { useApp, Btn, Tag, Brand, Stars, Empty, Modal } from './ui.jsx';
+import { user, sectors, sector, isWorker, isLive, places, flagged, checkImport, exportCSV, csvTemplate } from './store.js';
 import { t as tr } from './i18n.js';
-import { Brand } from './App.jsx';
-import Swatch from './Swatch.jsx';
 
 const en = (k) => tr('en', k);
+const TABS = [['workforce', '👷', 'Karigars'], ['vendors', '🏪', 'Vendors'], ['companies', '🏭', 'Mills & units'], ['requests', '📥', 'Requests'], ['flagged', '🚩', 'Flagged']];
+const ROLE = { workforce: 'karigar', vendors: 'vendor', companies: 'company' };
 
 export default function Admin() {
-  const { s, act } = useApp();
-  const [tab, setTab] = useState('Overview');
-  const flags = flagged(s), asks = s.typeRequests.filter((q) => q.status === 'pending');
-  const tabs = [['Overview', 'chart'], ['Reports', 'flag', flags.length], ['Work types', 'tag', asks.length], ['Users', 'people'], ['Import', 'up']];
-  const Page = { Overview, Reports, 'Work types': Types, Users, Import }[tab];
+  const { s, act, toast } = useApp();
+  const [tab, setTab] = useState('workforce');
+  const [q, setQ] = useState('');
+  const [upload, setUpload] = useState(false);
+  const flags = flagged(s);
+  const verify = s.users.filter((u) => u.verifyAsked && !u.verified), types = s.typeRequests.filter((x) => x.status === 'pending');
+  const of = (r) => s.users.filter((u) => u.role === r);
+  const count = { workforce: of('karigar').length, vendors: of('vendor').length, companies: of('company').length, requests: verify.length + types.length, flagged: flags.length };
+  const role = ROLE[tab];
+  const rows = role ? of(role).filter((u) => [u.name, u.phone, u.city, u.area, sector(s, u.sector).n[0], ...u.skills].join(' ').toLowerCase().includes(q.toLowerCase())) : [];
+  const leave = () => act({ type: 'logout' });
   return (
-    <div className="shell admin" lang="en">
-      <header className="top"><Brand /><Btn kind="quiet" icon="out" onClick={() => act({ type: 'logout' })}>Sign out</Btn></header>
-      <nav className="nav">{tabs.map(([k, i, n]) => <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}><Icon n={i} /><span>{k}</span>{n > 0 && <i className="dot">{n}</i>}</button>)}</nav>
-      <main><h1>{tab}</h1><Page go={setTab} flags={flags} asks={asks} /></main>
+    <div className="admin" lang="en">
+      <header className="top"><div className="box"><div className="left"><Brand size={38} onClick={leave} /></div><div className="right"><span className="pill sample-pill">Sample admin</span><button type="button" className="pill login" onClick={leave}>← Back to job portal</button></div></div></header>
+      <main className="box page">
+        <h1>Admin console</h1>
+        <div className="kpis">{[['👷', count.workforce, 'Karigars'], ['🏪', count.vendors, 'Raw material vendors'], ['🏭', count.companies, 'Mills and units'], ['📥', count.requests, 'Waiting for approval']].map(([i, n, l]) => <p key={l} className="panel"><span>{i}</span><b>{n}</b>{l}</p>)}</div>
+        <Shortage />
+        <div className="tabs admin-tabs">{TABS.map(([k, i, l]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => { setTab(k); setQ(''); }}>{i} {l} <i className={k === 'flagged' && count[k] ? 'red' : ''}>{count[k]}</i></button>)}</div>
+        <div className="panel">
+          {role && <>
+            <div className="tools"><input id="aq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, phone, place, skill" aria-label="Search" /><Btn kind="primary" onClick={() => setUpload(true)}>⬆ Bulk CSV upload</Btn>
+              <Btn onClick={async () => { try { await navigator.clipboard.writeText(exportCSV(s, role)); toast('Copied. Paste it into a spreadsheet.'); } catch { toast('Copy is blocked in this browser'); } }}>Copy as CSV</Btn></div>
+            {!rows.length && <Empty>Nobody matches this search.</Empty>}
+            <div className="rows">{rows.map((u) => <div key={u.id}>
+              <span className="ava">{sector(s, u.sector).icon}</span>
+              <span className="grow"><b>{u.name}</b>{sector(s, u.sector).n[0]}, {[u.area, u.city].filter(Boolean).join(', ')}{isWorker(u) && `, ${u.exp} years, ₹${u.wage}/${u.per}`}{u.phone && `, +91 ${u.phone}`}{u.gst && `, GST ${u.gst}`}</span>
+              {role !== 'vendor' && <Stars id={u.id} />}{u.suspended && <Tag tone="hot">Suspended</Tag>}
+              <Btn kind={u.verified ? 'plain' : 'outline'} onClick={() => act({ type: 'verify', id: u.id, on: !u.verified })}>{u.verified ? '✓ Verified' : 'Verify'}</Btn>
+              <Btn kind="plain" onClick={() => act({ type: 'suspend', id: u.id, on: !u.suspended })}>{u.suspended ? 'Restore' : 'Suspend'}</Btn></div>)}</div></>}
+          {tab === 'requests' && <>{!count.requests && <Empty>Nothing is waiting for approval.</Empty>}<div className="rows">
+            {verify.map((u) => <div key={u.id}><span className="ava">✅</span><span className="grow"><b>{u.name} asks for the ✓ badge</b>{en(u.role)}, {sector(s, u.sector).n[0]}, {u.city}{u.gst ? `, GST ${u.gst}. Check it on the GST portal first.` : ''}</span><Btn kind="primary" onClick={() => { act({ type: 'verify', id: u.id, on: true }); toast(`${u.name} verified`); }}>Approve</Btn><Btn kind="plain" onClick={() => act({ type: 'verify', id: u.id, on: false })}>Reject</Btn></div>)}
+            {types.map((x) => <div key={x.id}><span className="ava">🧵</span><span className="grow"><b>New type of work: {x.text}</b>Asked by {user(s, x.from)?.name}</span><Btn kind="primary" onClick={() => { act({ type: 'answerType', id: x.id, ok: true }); toast(`${x.text} added`); }}>Approve</Btn><Btn kind="plain" onClick={() => act({ type: 'answerType', id: x.id, ok: false })}>Reject</Btn></div>)}</div></>}
+          {tab === 'flagged' && <>{!flags.length && <Empty>No accounts need review.</Empty>}<div className="rows">{flags.map(({ user: u, reports, low }) => <div key={u.id}><span className="ava">🚩</span>
+            <span className="grow"><b>{u.name}</b>{[low && 'Rating below 2', ...reports.map((r) => `${en(r.reason)} (reported by ${user(s, r.from)?.name})`)].filter(Boolean).join('. ')}</span><Stars id={u.id} />
+            <Btn kind="danger" onClick={() => { act({ type: 'suspend', id: u.id, on: true }); toast(`${u.name} suspended`); }}>Suspend</Btn><Btn kind="plain" onClick={() => { act({ type: 'clearFlag', id: u.id }); toast('Cleared'); }}>Clear</Btn></div>)}</div></>}
+        </div>
+        <Reset />
+      </main>
+      {upload && <Upload role={role} onClose={() => setUpload(false)} />}
     </div>
   );
 }
 
-function Overview({ go, flags, asks }) {
-  const { s, act, toast } = useApp();
-  const [sure, setSure] = useState(false);
-  const live = s.jobs.filter((j) => isLive(s, j));
-  const free = s.users.filter((u) => isWorker(u) && u.available && !u.suspended);
-  const nums = [[s.users.filter(isWorker).length, 'workers'], [s.users.filter(isEmployer).length, 'employers'], [live.length, 'open jobs'], [s.apps.filter((a) => a.status === 'hired').length, 'hires']];
-  const rows = sectors(s).map((x) => ({ x, need: live.filter((j) => j.sector === x.id).reduce((n, j) => n + places(s, j), 0), have: free.filter((u) => u.sector === x.id).length })).filter((r) => r.need || r.have).sort((a, b) => (b.need - b.have) - (a.need - a.have));
-  const max = Math.max(1, ...rows.flatMap((r) => [r.need, r.have]));
-  return (
-    <>
-      <div className="nums">{nums.map(([n, l]) => <p key={l}><b>{n}</b>{l}</p>)}</div>
-      {(flags.length > 0 || asks.length > 0) && <div className="alert"><p>Waiting for you</p><div className="row">{flags.length > 0 && <Btn kind="main" onClick={() => go('Reports')}>Accounts ({flags.length})</Btn>}{asks.length > 0 && <Btn kind="soft" onClick={() => go('Work types')}>Work types ({asks.length})</Btn>}</div></div>}
-      <section><h2>Where workers are short</h2>
-        <p className="hint"><span className="key need" /> Workers needed <span className="key have" /> Workers free now</p>
-        <div className="bars">{rows.map(({ x, need, have }) => <div key={x.id}><span><Swatch sector={x} className="mini" />{x.n[0]}</span><div><i className="need" style={{ width: `${(need / max) * 85}%` }} /><b>{need}</b><br /><i className="have" style={{ width: `${(have / max) * 85}%` }} /><b>{have}</b></div></div>)}</div>
-      </section>
-      <section><h2>Sample data</h2><p className="hint">This puts back the starting sample data and deletes everything added on this device.</p>
-        {sure ? <div className="row"><Btn kind="danger" onClick={() => { act({ type: 'reset' }); toast('Sample data restored'); }}>Yes, delete and restore</Btn><Btn kind="soft" onClick={() => setSure(false)}>Keep my data</Btn></div> : <Btn kind="soft" onClick={() => setSure(true)}>Restore sample data</Btn>}</section>
-    </>
-  );
+function Shortage() {
+  const { s } = useApp();
+  const live = s.jobs.filter((j) => isLive(s, j)), free = s.users.filter((u) => isWorker(u) && u.available && !u.suspended);
+  const rows = sectors(s).map((x) => ({ x, need: live.filter((j) => j.sector === x.id).reduce((n, j) => n + places(s, j), 0), have: free.filter((u) => u.sector === x.id).length })).filter((r) => r.need > r.have).sort((a, b) => (b.need - b.have) - (a.need - a.have)).slice(0, 5);
+  if (!rows.length) return null;
+  const max = Math.max(...rows.map((r) => r.need));
+  return <section className="panel short"><h2>Where karigars are short</h2><p className="hint"><i className="need" /> Places open <i className="have" /> Karigars free</p>{rows.map(({ x, need, have }) => <div key={x.id}><span>{x.icon} {x.n[0]}</span><div><p><i className="need" style={{ width: `${(need / max) * 88}%` }} />{need}</p><p><i className="have" style={{ width: `${(have / max) * 88}%` }} />{have}</p></div></div>)}</section>;
 }
 
-function Reports({ flags }) {
-  const { act, toast, s } = useApp();
-  if (!flags.length) return <Empty>No accounts need review.</Empty>;
-  return <div className="grid">{flags.map(({ user: u, reports, low }) => (
-    <article key={u.id} className="card"><Swatch sector={sector(s, u.sector)} className="edge" /><div className="card-in">
-      <h3>{u.name}</h3><div className="tags"><Tag>{en(u.role)}</Tag><Stars id={u.id} />{low && <Tag tone="hot">Low rating</Tag>}</div>
-      <ul className="plain">{reports.map((r) => <li key={r.id}>{en(r.reason)}, reported by {user(s, r.from)?.name}</li>)}</ul>
-      <div className="row"><Btn kind="danger" onClick={() => { act({ type: 'suspend', id: u.id, on: true }); toast(`${u.name} suspended`); }}>Suspend</Btn><Btn kind="soft" onClick={() => { act({ type: 'clearFlag', id: u.id }); toast('Cleared'); }}>Clear</Btn></div>
-    </div></article>))}</div>;
-}
-
-function Types({ asks }) {
-  const { s, act, toast } = useApp();
-  return <>{!asks.length && <Empty>No new work types to review.</Empty>}
-    <div className="list">{asks.map((q) => <div key={q.id} className="line"><span><b>{q.text}</b>Asked by {user(s, q.from)?.name}</span><Btn kind="main" onClick={() => { act({ type: 'answerType', id: q.id, ok: true }); toast(`${q.text} is now a work type`); }}>Approve</Btn><Btn kind="quiet" onClick={() => act({ type: 'answerType', id: q.id, ok: false })}>Reject</Btn></div>)}</div>
-    <section><h2>In use</h2><div className="chips">{sectors(s).map((x) => <span key={x.id} className="chip"><Swatch sector={x} className="mini" />{x.n[0]}</span>)}</div></section></>;
-}
-
-function Users() {
-  const { s, act } = useApp();
-  const [q, setQ] = useState(''); const [f, setF] = useState('');
-  const list = s.users.filter((u) => u.role !== 'admin' && (!f || (f === 'w' ? isWorker(u) : f === 'e' ? isEmployer(u) : !u.verified)) && [u.name, u.phone, u.city, u.area, sector(s, u.sector).n[0]].join(' ').toLowerCase().includes(q.toLowerCase()));
-  return <>
-    <SearchBox value={q} onChange={setQ} label="Search name, phone, city" />
-    <div className="chips filters">{[['', 'All'], ['w', 'Workers'], ['e', 'Employers'], ['v', 'Not verified']].map(([k, l]) => <Chip key={k} on={f === k} onClick={() => setF(k)}>{l}</Chip>)}</div>
-    {!list.length && <Empty>No users match.</Empty>}
-    <div className="list">{list.map((u) => <div key={u.id} className="line"><Swatch sector={sector(s, u.sector)} className="mini" />
-      <span><b>{u.name}</b>{en(u.role)}, {sector(s, u.sector).n[0]}, {u.city}{u.phone && `, +91 ${u.phone}`}</span>
-      {u.suspended && <Tag tone="hot">Suspended</Tag>}
-      <Btn kind={u.verified ? 'quiet' : 'soft'} onClick={() => act({ type: 'verify', id: u.id, on: !u.verified })}>{u.verified ? '✓ Verified' : 'Verify'}</Btn>
-      <Btn kind="quiet" onClick={() => act({ type: 'suspend', id: u.id, on: !u.suspended })}>{u.suspended ? 'Restore' : 'Suspend'}</Btn></div>)}</div>
-  </>;
-}
-
-function Import() {
+function Upload({ role, onClose }) {
   const { s, act, toast } = useApp();
   const [text, setText] = useState('');
-  const { good, bad } = text.trim() ? checkImport(s, text) : { good: [], bad: [] };
-  const copy = async (x, m) => { try { await navigator.clipboard.writeText(x); toast(m); } catch { toast('Copy is blocked in this browser'); } };
-  return <div className="narrow">
-    <p>Add many workers or employers at once from a spreadsheet saved as CSV.</p>
-    <div className="row"><label className="btn soft"><Icon n="up" size={20} /><span>Choose CSV file</span><input id="csv-file" type="file" accept=".csv,text/csv" hidden onChange={async (e) => { const f = e.target.files[0]; if (f) setText(await f.text()); e.target.value = ''; }} /></label>
-      <Btn kind="soft" onClick={() => setText(CSV_TEMPLATE)}>Fill in an example</Btn><Btn kind="quiet" onClick={() => copy(exportCSV(s), 'All users copied as CSV')}>Copy all users as CSV</Btn></div>
-    <label className="field"><span>Or paste it here</span><textarea id="csv" rows={9} spellCheck={false} className="code" value={text} onChange={(e) => setText(e.target.value)} placeholder={CSV_TEMPLATE} /></label>
-    {bad.length > 0 && <div className="alert bad"><p>{bad.length} {bad.length === 1 ? 'row has a problem' : 'rows have problems'} and will be skipped:</p><ul className="plain">{bad.slice(0, 20).map((b) => <li key={b.line}>Line {b.line}: {b.why}</li>)}</ul></div>}
-    <Btn kind="main" disabled={!good.length} onClick={() => { act({ type: 'import', rows: good }); toast(`${good.length} added`); setText(''); }}>{`Add ${good.length} ${good.length === 1 ? 'user' : 'users'}`}</Btn>
-  </div>;
+  const { good, bad } = text.trim() ? checkImport(s, text, role) : { good: [], bad: [] };
+  return <Modal wide title="Bulk CSV upload" onClose={onClose} foot={<Btn kind="primary" disabled={!good.length} onClick={() => { act({ type: 'import', rows: good }); toast(`${good.length} added`); onClose(); }}>{`Add ${good.length} ${good.length === 1 ? 'record' : 'records'}`}</Btn>}>
+    <div className="row"><label className="btn outline">📁 Choose CSV file<input id="csv-file" type="file" accept=".csv,text/csv" hidden onChange={async (e) => { const f = e.target.files[0]; if (f) setText(await f.text()); e.target.value = ''; }} /></label><Btn onClick={() => setText(csvTemplate(role))}>Fill in an example</Btn></div>
+    <label className="field"><span>Or paste it here</span><textarea id="csv" className="code" rows={8} spellCheck={false} value={text} placeholder={csvTemplate(role)} onChange={(e) => setText(e.target.value)} /></label>
+    {bad.length > 0 && <div className="notice bad"><b>These rows will be skipped:</b><ul>{bad.slice(0, 20).map((b) => <li key={b.line}>Line {b.line}: {b.why}</li>)}</ul></div>}
+  </Modal>;
+}
+
+function Reset() {
+  const { act, toast } = useApp();
+  const [sure, setSure] = useState(false);
+  return <section className="reset"><p className="hint">Restore the starting sample data. This deletes everything added on this device.</p>{sure ? <div className="row"><Btn kind="danger" onClick={() => { act({ type: 'reset' }); toast('Sample data restored'); }}>Yes, delete and restore</Btn><Btn onClick={() => setSure(false)}>Keep my data</Btn></div> : <Btn onClick={() => setSure(true)}>Restore sample data</Btn>}</section>;
 }

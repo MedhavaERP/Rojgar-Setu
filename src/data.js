@@ -1,22 +1,30 @@
-import { pick } from './i18n.js';
-
-// Names: [English, Hindi, Gujarati, Bengali, Odia]
+// Names: [English, Hindi, Gujarati, Bengali, Odia, Bhojpuri, Assamese, Marathi]
 export const SECTORS = [
-  { id: 'embroidery', c: '#6366F1', n: ['Embroidery', 'कढ़ाई', 'ભરતકામ', 'এমব্রয়ডারি', 'ଏମ୍ବ୍ରୋଡରୀ'] },
-  { id: 'stitching', c: '#2F7DE1', n: ['Stitching', 'सिलाई', 'સિલાઈ', 'সেলাই', 'ସିଲେଇ'] },
-  { id: 'mill', c: '#8B5CF6', n: ['Mill printing', 'मिल प्रिंटिंग', 'મિલ પ્રિન્ટિંગ', 'মিল প্রিন্টিং', 'ମିଲ୍ ପ୍ରିଣ୍ଟିଂ'] },
-  { id: 'digital', c: '#E0408F', n: ['Digital print', 'डिजिटल प्रिंट', 'ડિજિટલ પ્રિન્ટ', 'ডিজিটাল প্রিন্ট', 'ଡିଜିଟାଲ ପ୍ରିଣ୍ଟ'] },
-  { id: 'weaving', c: '#1FA45B', n: ['Weaving', 'बुनाई', 'વણાટ', 'বুনন', 'ବୁଣାକାମ'] },
-  { id: 'dyeing', c: '#0B97B0', n: ['Dyeing', 'रंगाई', 'રંગાઈ', 'রং করা', 'ରଙ୍ଗ କାମ'] },
-  { id: 'foil', c: '#D98A06', n: ['Foil print', 'फॉइल प्रिंट', 'ફૉઇલ પ્રિન્ટ', 'ফয়েল প্রিন্ট', 'ଫଏଲ୍ ପ୍ରିଣ୍ଟ'] },
-  { id: 'handwork', c: '#DE4242', n: ['Handwork', 'हाथ का काम', 'હાથકામ', 'হাতের কাজ', 'ହାତ କାମ'] },
-  { id: 'yarn', c: '#C25A2B', n: ['Yarn', 'धागा', 'યાર્ન', 'সুতা', 'ସୂତା'] },
-  { id: 'cad', c: '#119A8B', n: ['CAD design', 'CAD डिज़ाइन', 'CAD ડિઝાઇન', 'CAD ডিজাইন', 'CAD ଡିଜାଇନ୍'] },
+  { id: 'mill', icon: '🏭', n: ['Mill printing', 'मिल प्रिंटिंग', 'મિલ પ્રિન્ટિંગ', 'মিল প্রিন্টিং', 'ମିଲ୍ ପ୍ରିଣ୍ଟିଂ', 'मिल प्रिंटिंग', 'মিল প্ৰিণ্টিং', 'मिल प्रिंटिंग'],
+    skills: ['Rotary', 'Flat bed', 'Colour kitchen', 'Screen setup'] },
+  { id: 'embroidery', icon: '🧵', n: ['Embroidery', 'कढ़ाई', 'ભરતકામ', 'এমব্রয়ডারি', 'ଏମ୍ବ୍ରୋଡରୀ', 'कढ़ाई', 'এম্ব্ৰইডাৰী', 'भरतकाम'],
+    skills: ['Schiffli', 'Multi-head', 'Sequence', 'Zari'] },
+  { id: 'stitching', icon: '✂️', n: ['Stitching', 'सिलाई', 'સિલાઈ', 'সেলাই', 'ସିଲେଇ', 'सिलाई', 'চিলাই', 'शिलाई'],
+    skills: ['Overlock', 'Pattern cutting', 'Lehenga', 'Kurti'] },
+  { id: 'weaving', icon: '🪡', n: ['Weaving', 'बुनाई', 'વણાટ', 'বুনন', 'ବୁଣାକାମ', 'बुनाई', 'বোৱা কাম', 'विणकाम'],
+    skills: ['Rapier', 'Airjet', 'Jacquard', 'Dobby'] },
+  { id: 'digital', icon: '🖨️', n: ['Digital print', 'डिजिटल प्रिंट', 'ડિજિટલ પ્રિન્ટ', 'ডিজিটাল প্রিন্ট', 'ଡିଜିଟାଲ ପ୍ରିଣ୍ଟ', 'डिजिटल प्रिंट', 'ডিজিটেল প্ৰিণ্ট', 'डिजिटल प्रिंट'],
+    skills: ['Mimaki', 'Epson', 'Sublimation', 'RIP software'] },
+  { id: 'foil', icon: '✨', n: ['Foil print', 'फॉइल प्रिंट', 'ફૉઇલ પ્રિન્ટ', 'ফয়েল প্রিন্ট', 'ଫଏଲ୍ ପ୍ରିଣ୍ଟ', 'फॉइल प्रिंट', 'ফইল প্ৰিণ্ট', 'फॉइल प्रिंट'],
+    skills: ['Hot stamping', 'Glitter', 'Heat transfer'] },
+  { id: 'dyeing', icon: '🎨', n: ['Dyeing', 'रंगाई', 'રંગાઈ', 'রং করা', 'ରଙ୍ଗ କାମ', 'रंगाई', 'ৰং কৰা', 'रंगाई'],
+    skills: ['Reactive dyes', 'Pigment', 'Lab dip', 'Jigger'] },
+  { id: 'handwork', icon: '🤲', n: ['Handwork', 'हाथ का काम', 'હાથકામ', 'হাতের কাজ', 'ହାତ କାମ', 'हाथ के काम', 'হাতৰ কাম', 'हस्तकला'],
+    skills: ['Zardozi', 'Aari', 'Khatli', 'Stone work'] },
+  { id: 'yarn', icon: '🧶', n: ['Yarn', 'धागा', 'યાર્ન', 'সুতা', 'ସୂତା', 'धागा', 'সূতা', 'सूत'],
+    skills: ['Warping', 'Winding', 'Twisting', 'Spinning'] },
+  { id: 'cad', icon: '💻', n: ['CAD design', 'CAD डिज़ाइन', 'CAD ડિઝાઇન', 'CAD ডিজাইন', 'CAD ଡିଜାଇନ୍', 'CAD डिज़ाइन', 'CAD ডিজাইন', 'CAD डिझाइन'],
+    skills: ['Photoshop', 'CorelDRAW', 'NedGraphics'] },
 ];
-export const LEVELS = ['helper', 'operator', 'artisan', 'master', 'supervisor'];
-export const TYPES = ['permanent', 'daily', 'contract'];
+export const LEVELS = ['helper', 'operator', 'artisan', 'master', 'supervisor', 'matcher', 'designer'];
+export const TYPES = [['permanent', '🏠'], ['daily', '📅'], ['partTime', '⏰'], ['contract', '📋']];
 export const SHIFTS = ['morning', 'evening', 'night'];
-export const PERKS = ['room', 'food', 'overtime', 'advance', 'pf', 'training', 'women'];
+export const PERKS = ['room', 'food', 'overtime', 'advance', 'pf', 'training', 'women', 'home'];
 export const REASONS = ['rNoPay', 'rMoney', 'rFake', 'rAbuse'];
 
 export const PLACES = {
@@ -40,7 +48,7 @@ export const PLACES = {
   Assam: ['Guwahati', 'Silchar', 'Dibrugarh', 'Jorhat', 'Nagaon', 'Tinsukia'],
 };
 export const CITIES = Object.values(PLACES).flat();
-export const AREAS = { Surat: ['Katargam', 'Ring Road', 'Udhna', 'Sachin GIDC', 'Pandesara', 'Sagrampura', 'Varachha', 'Limbayat'] };
+export const AREAS = { Surat: ['Udhna', 'Katargam', 'Ring Road', 'Sachin GIDC', 'Pandesara', 'Limbayat', 'Sagrampura', 'Varachha'] };
 
 // Local-script names for the places that matter most; anything else shows as typed.
 const PLACE_NAMES = {
@@ -55,65 +63,70 @@ const PLACE_NAMES = {
   Varachha: ['वराछा', 'વરાછા', 'ভারাছা', 'ବରାଛା'], Limbayat: ['लिंबायत', 'લિંબાયત', 'লিম্বায়ত', 'ଲିମ୍ବାୟତ'],
 };
 export const placeAll = (p) => [p, ...(PLACE_NAMES[p] || [])];
-export const place = (lang, p) => (p ? pick(placeAll(p), lang) : '');
+const PLACE_LANG = { en: 0, hi: 1, bh: 1, mr: 1, gu: 2, bn: 3, as: 3, or: 4 };
+export const place = (lang, p) => {
+  if (!p) return '';
+  const name = placeAll(p)[PLACE_LANG[lang]] || p;
+  return lang === 'as' ? name.replaceAll('র', 'ৰ') : name; // Assamese writes ra differently from Bengali
+};
 
 const H = 3600e3, D = 24 * H;
 
 // Sample data. No phone numbers on purpose: a made-up number may belong to a real person.
 export function seed(now = Date.now()) {
-  const worker = (id, name, sector, exp, wage, per, area, langs, skills, o = {}) => ({
-    id, name, role: 'karigar', sector, exp, wage, per, area, city: 'Surat', langs, skills, phone: '', sample: true,
-    available: true, verified: true, suspended: false, private: false, baseRating: [4.5, 6], joined: now - 200 * D, ...o,
-  });
-  const boss = (id, name, sector, area, o = {}) => ({
-    id, name, role: 'company', sector, area, city: 'Surat', langs: [], skills: [], phone: '', sample: true,
-    verified: true, suspended: false, private: false, baseRating: [4.5, 10], joined: now - 300 * D, ...o,
-  });
-  const job = (id, by, sector, level, wage, per, type, n, exp, area, shifts, perks, age, o = {}) => ({
-    id, by, sector, level, wage, per, type, n, exp, area, city: 'Surat', shifts, perks, urgent: false, note: '', closed: false, at: now - age, ...o,
-  });
+  const person = (o) => ({ langs: [], skills: [], phone: '', city: 'Surat', area: '', sample: true, available: true, verified: true, suspended: false, private: false, baseRating: null, joined: now - 200 * D, ...o });
+  const worker = (id, name, sector, exp, wage, per, area, langs, skills, o) => person({ id, name, role: 'karigar', sector, exp, wage, per, area, langs, skills, ...o });
+  const mill = (id, name, sector, area, o) => person({ id, name, role: 'company', sector, area, ...o });
+  const vendor = (id, name, sector, area, o) => person({ id, name, role: 'vendor', sector, area, ...o });
+  const job = (id, by, sector, level, wage, per, type, n, exp, area, shifts, perks, skills, age, o) => ({
+    id, by, sector, level, wage, per, type, n, exp, area, city: 'Surat', shifts, perks, skills, urgent: false, note: '', closed: false, at: now - age, ...o });
   return {
-    v: 1, seq: 1000, lang: null, theme: 'dark', me: null,
+    v: 2, seq: 1000, lang: 'hi', me: null,
     users: [
-      worker('w1', 'Imran Sheikh', 'embroidery', 8, 700, 'day', 'Katargam', ['Hindi', 'Bhojpuri'], ['Multi-head machine', 'Zardozi', 'Sequence'], { baseRating: [4.8, 14] }),
-      worker('w2', 'Sunita Devi', 'stitching', 5, 550, 'day', 'Ring Road', ['Hindi', 'Bengali'], ['Overlock', 'Kurti', 'Cutting'], { role: 'staff', private: true, baseRating: [4.5, 9] }),
-      worker('w3', 'Raju Barman', 'mill', 12, 800, 'day', 'Pandesara', ['Bengali', 'Hindi'], ['Rotary printing', 'Screen setup'], { available: false, baseRating: [4.9, 21] }),
-      worker('w4', 'Arjun Yadav', 'weaving', 3, 450, 'day', 'Sachin GIDC', ['Bhojpuri', 'Hindi'], ['Rapier loom', 'Jacquard'], { verified: false, baseRating: [4.2, 4] }),
-      worker('w5', 'Priya Patel', 'cad', 4, 22000, 'month', 'Varachha', ['Gujarati', 'Hindi'], ['Photoshop', 'CorelDRAW', 'NedGraphics'], { baseRating: [4.7, 7] }),
-      worker('w6', 'Bikash Das', 'dyeing', 6, 650, 'day', 'Sachin GIDC', ['Bengali', 'Odia'], ['Colour matching', 'Lab dip'], { baseRating: [4.4, 8] }),
-      worker('w7', 'Manas Sahu', 'yarn', 2, 480, 'day', 'Udhna', ['Odia', 'Hindi'], ['Warping', 'Winding'], { verified: false, baseRating: null }),
-      boss('e1', 'Raza Embroidery', 'embroidery', 'Katargam', { role: 'vendor', baseRating: [4.5, 18] }),
-      boss('e2', 'Balaji Textiles', 'mill', 'Pandesara', { baseRating: [4.8, 32] }),
-      boss('e3', 'Heena Fashion', 'stitching', 'Ring Road', { baseRating: [4.8, 12] }),
-      boss('e4', 'New Age Studio', 'digital', 'Udhna', { baseRating: [4.3, 9] }),
-      boss('e5', 'Patel Dyeing', 'dyeing', 'Sachin GIDC', { baseRating: [4.6, 15] }),
-      boss('e6', 'Star Foils', 'foil', 'Sagrampura', { baseRating: [4.7, 6] }),
-      boss('e7', 'Royal Zari House', 'handwork', 'Limbayat', { verified: false, baseRating: [1.8, 5] }),
-      boss('e8', 'Creative Designs', 'cad', 'Varachha', { verified: false, baseRating: null }),
-      { id: 'admin', name: 'Admin', role: 'admin', sample: true, phone: '', city: 'Surat', langs: [], skills: [], verified: true, joined: now - 400 * D },
+      worker('w1', 'Md. Imran Sheikh', 'embroidery', 6, 700, 'day', 'Katargam', ['Bengali', 'Hindi'], ['Schiffli', 'Sequence', 'Zari'], { baseRating: [4.8, 28] }),
+      worker('w2', 'Sunita Devi', 'stitching', 4, 15, 'piece', 'Limbayat', ['Bhojpuri', 'Hindi'], ['Kurti', 'Overlock'], { private: true, baseRating: [4.5, 19] }),
+      worker('w3', 'Raju Barman', 'mill', 8, 20000, 'month', 'Udhna', ['Assamese', 'Hindi'], ['Rotary', 'Flat bed'], { available: false, baseRating: [4.9, 42] }),
+      worker('w4', 'Arjun Yadav', 'weaving', 3, 600, 'day', 'Ring Road', ['Bhojpuri', 'Hindi'], ['Rapier', 'Jacquard', 'Dobby'], { verified: false, verifyAsked: true, baseRating: [4.3, 14] }),
+      worker('w5', 'Priya Patel', 'cad', 4, 22000, 'month', 'Varachha', ['Gujarati', 'Hindi'], ['Photoshop', 'NedGraphics'], { baseRating: [4.7, 7] }),
+      worker('w6', 'Bikash Das', 'dyeing', 6, 650, 'day', 'Sachin GIDC', ['Bengali', 'Odia'], ['Lab dip', 'Reactive dyes'], { baseRating: [4.4, 8] }),
+      worker('w7', 'Manas Sahu', 'yarn', 2, 480, 'day', 'Udhna', ['Odia', 'Hindi'], ['Warping', 'Winding'], { verified: false }),
+      mill('e1', 'Raza Embroidery Works', 'embroidery', 'Katargam', { baseRating: [4.5, 86] }),
+      mill('e2', 'Shree Balaji Textiles', 'mill', 'Udhna', { baseRating: [4.8, 142] }),
+      mill('e3', 'Heena Fashion Unit', 'stitching', 'Ring Road', { baseRating: [4.9, 210] }),
+      mill('e4', 'New Age Digital Studio', 'digital', 'Pandesara', { baseRating: [4.7, 54] }),
+      mill('e5', 'Patel Dyeing & Printing Mills', 'dyeing', 'Sachin GIDC', { baseRating: [4.6, 64] }),
+      mill('e6', 'Meera Garments', 'stitching', 'Limbayat', { verified: false, verifyAsked: true, baseRating: [4.1, 32] }),
+      mill('e7', 'Sample Zari Unit', 'handwork', 'Limbayat', { verified: false, baseRating: [1.8, 5] }),
+      mill('e8', 'Creative Design House', 'cad', 'Varachha', { verified: false }),
+      vendor('v1', 'Raza Embroidery Supplies', 'embroidery', 'Katargam'),
+      vendor('v2', 'Patel Dye House & Chemicals', 'dyeing', 'Sachin GIDC'),
+      vendor('v3', 'Om Yarns', 'yarn', 'Udhna', { verified: false }),
+      vendor('v4', 'Digital Ink & Paper Studio', 'digital', 'Ring Road'),
+      vendor('v5', 'Foil Masters Surat', 'foil', 'Limbayat', { verified: false }),
+      person({ id: 'admin', name: 'Admin', role: 'admin' }),
     ],
     jobs: [
-      job('j1', 'e1', 'embroidery', 'operator', 700, 'day', 'daily', 3, 1, 'Katargam', ['morning', 'evening'], ['overtime', 'advance'], 2 * H, { urgent: true }),
-      job('j2', 'e3', 'stitching', 'master', 18000, 'month', 'permanent', 2, 3, 'Ring Road', ['morning'], ['pf', 'women'], 1 * D),
-      job('j3', 'e4', 'digital', 'operator', 15000, 'month', 'permanent', 1, 2, 'Udhna', ['morning', 'night'], ['overtime', 'pf'], 5 * H, { urgent: true }),
-      job('j4', 'e5', 'dyeing', 'master', 18500, 'month', 'permanent', 2, 3, 'Sachin GIDC', ['morning', 'evening'], ['room', 'pf'], 3 * D),
-      job('j5', 'e2', 'mill', 'helper', 500, 'day', 'daily', 5, 0, 'Pandesara', ['morning'], ['room', 'food', 'training'], 6 * H),
-      job('j6', 'e6', 'foil', 'master', 22000, 'month', 'permanent', 1, 5, 'Sagrampura', ['morning'], ['pf', 'advance'], 4 * H, { urgent: true }),
-      job('j7', 'e8', 'cad', 'artisan', 25000, 'month', 'permanent', 2, 2, 'Varachha', ['morning'], ['women'], 2 * D),
-      job('j8', 'e7', 'handwork', 'artisan', 12, 'piece', 'contract', 10, 2, 'Limbayat', [], ['women', 'advance'], 12 * H),
-      job('j9', 'e2', 'weaving', 'operator', 620, 'day', 'daily', 4, 1, 'Bhiwandi West', ['morning', 'night'], ['room', 'food', 'overtime'], 9 * H, { city: 'Bhiwandi' }),
-      job('j10', 'e2', 'yarn', 'helper', 480, 'day', 'daily', 6, 0, '', ['morning'], ['room', 'food', 'training', 'women'], 20 * H, { city: 'Tiruppur' }),
+      job('j1', 'e2', 'mill', 'supervisor', 22000, 'month', 'permanent', 2, 3, 'Udhna', ['morning'], ['pf', 'overtime'], ['Rotary', 'Colour kitchen'], 2 * H, { urgent: true }),
+      job('j2', 'e1', 'embroidery', 'operator', 650, 'day', 'daily', 5, 1, 'Katargam', ['morning'], ['room', 'food', 'advance'], ['Schiffli', 'Multi-head', 'Sequence'], 0.5 * H, { urgent: true }),
+      job('j3', 'e3', 'stitching', 'master', 18000, 'month', 'partTime', 2, 5, 'Ring Road', ['morning'], ['women', 'advance'], ['Pattern cutting', 'Lehenga', 'Overlock'], 1 * D),
+      job('j4', 'e6', 'stitching', 'artisan', 14, 'piece', 'contract', 10, 0, 'Limbayat', [], ['home', 'women', 'training'], ['Kurti'], 3 * H, { urgent: true }),
+      job('j5', 'e5', 'dyeing', 'matcher', 18500, 'month', 'permanent', 1, 4, 'Sachin GIDC', ['morning', 'evening'], ['pf', 'room'], ['Pigment', 'Reactive dyes', 'Lab dip'], 5 * H),
+      job('j6', 'e4', 'digital', 'operator', 16000, 'month', 'permanent', 3, 2, 'Pandesara', ['morning', 'night'], ['pf', 'overtime'], ['Mimaki', 'Epson', 'Sublimation'], 1 * H, { urgent: true }),
+      job('j7', 'e2', 'mill', 'helper', 500, 'day', 'daily', 5, 0, 'Udhna', ['morning'], ['room', 'food', 'training'], ['Screen setup'], 6 * H),
+      job('j8', 'e8', 'cad', 'designer', 25000, 'month', 'permanent', 2, 2, 'Varachha', ['morning'], ['women'], ['Photoshop', 'NedGraphics'], 2 * D),
+      job('j9', 'e2', 'weaving', 'operator', 620, 'day', 'daily', 4, 1, '', ['morning', 'night'], ['room', 'food', 'overtime'], ['Rapier', 'Airjet'], 9 * H, { city: 'Bhiwandi' }),
+      job('j10', 'e2', 'yarn', 'helper', 480, 'day', 'daily', 6, 0, '', ['morning'], ['room', 'food', 'training', 'women'], ['Winding'], 20 * H, { city: 'Tiruppur' }),
     ],
     apps: [
-      { id: 'a1', job: 'j5', worker: 'w4', status: 'applied', at: now - 3 * H },
-      { id: 'a2', job: 'j5', worker: 'w7', status: 'applied', at: now - 5 * H },
-      { id: 'a3', job: 'j5', worker: 'w3', status: 'hired', at: now - 40 * D },
+      { id: 'a1', job: 'j7', worker: 'w4', status: 'applied', at: now - 3 * H },
+      { id: 'a2', job: 'j7', worker: 'w7', status: 'applied', at: now - 5 * H },
+      { id: 'a3', job: 'j7', worker: 'w3', status: 'hired', at: now - 40 * D },
       { id: 'a4', job: 'j6', worker: 'w1', status: 'invited', at: now - 1 * H },
-      { id: 'a5', job: 'j2', worker: 'w1', status: 'hired', at: now - 90 * D },
+      { id: 'a5', job: 'j3', worker: 'w1', status: 'hired', at: now - 90 * D },
     ],
     reviews: [
       { id: 'r1', app: 'a5', from: 'e3', to: 'w1', stars: 5, text: 'समय पर आते हैं, काम साफ है।', at: now - 60 * D },
-      { id: 'r2', app: 'a3', from: 'w3', to: 'e2', stars: 5, text: 'পয়সা সময়মতো পাই।', at: now - 20 * D },
+      { id: 'r2', app: 'a3', from: 'w3', to: 'e2', stars: 5, text: 'দৰমহা সময়মতে পাওঁ।', at: now - 20 * D },
     ],
     contacts: [{ id: 'c1', from: 'e3', to: 'w1', status: 'pending', at: now - 2 * H }],
     reports: [{ id: 'p1', from: 'w4', about: 'e7', reason: 'rNoPay', status: 'open', at: now - 1 * D }],
@@ -122,6 +135,6 @@ export function seed(now = Date.now()) {
       { id: 'q1', from: 'w1', text: 'Hand block printing', status: 'pending', at: now - 1 * D },
       { id: 'q2', from: 'w2', text: 'Aari work', status: 'pending', at: now - 2 * D },
     ],
-    saved: { w1: ['j3'] },
+    saved: {},
   };
 }
