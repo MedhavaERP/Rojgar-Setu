@@ -17,23 +17,24 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - Jawab aasaan Hinglish mein.
 
 ## 1. Brand
-- Naam: `रोज़गार सेतु`, "सेतु" indigo mein. Subtitle: `जॉब सर्च व करियर पोर्टल`.
+- Naam: `रोज़गार सेतु`, "सेतु" neele mein. Subtitle: `जॉब सर्च व करियर पोर्टल`.
 - **Logo** (`Mark`, file `public/logo/`): do sone ki suiyan = pul ke khambe, safed dhaaga = pul ki taar, seedhi line = raasta. Matlab: textile + setu.
-- Logo ke rang na badlein, use kheenchein ya ghumayein nahi. Dhaaga kabhi peela na ho. Kam se kam 32px. Chaaron taraf logo ki ek-chauthai jagah khaali.
+- Logo ka tile chamakdar neela, sui sunehri. Rang na badlein, use kheenchein ya ghumayein nahi. Dhaaga kabhi peela na ho. Kam se kam 32px. Chaaron taraf logo ki ek-chauthai jagah khaali.
 - Font: poori website mein **Anek** (har lipi ka ek hi parivaar). Doosra font na jode.
 - Emoji icon nahi; sirf Lucide line icons (`Ic`).
 
 ## 2. Design
 | Kaam | Rang |
 |---|---|
-| Hero, WhatsApp patti | Neel `#121A5C` |
-| Button, link | Indigo `#2B3BCB` |
-| Sabse khaas button (काम पोस्ट करें) | Haldi `#FFB31A`, gehre akshar |
+| Hero, WhatsApp patti | Halka aasmani `#E8F0FF` |
+| Footer | `#EDF3FE` |
+| Button, link | Chamakdar neela `#1F63E9` |
+| Sabse khaas button (काम पोस्ट करें) | Narangi `#FF9F1C`, gehre akshar |
 | Akshar | Syahi `#12163A` |
-| Background | `#F5F6FA`, card safed |
-- Rang `src/tokens.js` se lein. Haldi rang kam hi istemal ho, tabhi khaas lagta hai.
+| Background | `#F7F9FC`, card safed |
+- Rang `src/tokens.js` se lein. Narangi rang kam hi istemal ho, tabhi khaas lagta hai.
 - Har hunar ka apna kapda hai (`Swatch.jsx`), jise bina padhe pehchana ja sake. Kaam aur mil par kapda, insaan par naam ke akshar.
-- 1360px container, 3 column, 18px gol kone, halki chhaya. Phone-frame, dark theme aur mote kaale border nahi.
+- 1360px container, 3 column, 18px gol kone, halki chhaya. Bade hisse par gehra rang nahi. Phone-frame, dark theme aur mote kaale border nahi.
 - Home: search aur sui-dhaage ka pul, live ginti, milein, hunar, 3-column list, WhatsApp, suraksha, raay, footer.
 
 ## 3. Header
@@ -105,7 +106,7 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 | Admin seedha khulta tha | Demo admin alag box se | Live mein asli admin login lagega. |
 | Reliance, Arvind, Welspun; 8,500+; STA/SGCCI; toll-free | Hataye gaye | Pakke saboot ke bina daava nahi. |
 | WhatsApp alert signup | WhatsApp mein aaj ke kaam ki list khulti hai | Apne aap message bhejne ke liye alag service chahiye. |
-| Neela briefcase logo, `#2563EB`, coral button, Hind font, emoji | Sui-dhaage ka pul, neel aur haldi, Anek, line icons | Malik ne top-brand level ka look maanga. |
+| Neela briefcase logo, `#2563EB`, coral button, Hind font, emoji | Sui-dhaage ka pul, halka aasmani, neela aur narangi, Anek, line icons | Malik ne top-brand level ka look maanga. |
 
 ## 10. Faislon ki diary
 - 2026-12-26: Dark version hataya, blue portal design apnaya.
@@ -117,6 +118,7 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - 2026-12-26: Admin sirf malik, login Google, Play Store Stage 2 ke baad malik ke naam par. Plan section 11 mein likha gaya.
 - 2026-12-26: 6 nayi bhashayein jodi (te, ta, kn, ml, pa, ur), kul 14. Shahar, machine aur bhasha ke naam bhi har bhasha mein.
 - 2026-12-26: Maithili, Rajasthani, Konkani aur Santali (beta) jodi, kul 18.
+- 2026-12-26: Gehra neel hataya. Malik ne halka aasmani rang chuna (option A); logo aur icon bhi usi mein.
 
 ## 11. Action plan: Stage 2 aur Play Store
 Har charan ke ant mein **ruko**: malik ka "go ahead" mile tabhi agla charan. Abhi sirf plan likha hai, kuchh bana nahi hai.

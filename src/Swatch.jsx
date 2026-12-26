@@ -18,7 +18,7 @@ const CLOTH = {
 const PLAIN = [16, <path d="M0 8l8-8 8 8M0 16l8-8 8 8" stroke={M} strokeWidth="2.4" fill="none" />];
 
 // Colours of the dyes used on Indian cloth: indigo, madder, turmeric, lac, leaf, iron.
-const DYE = { mill: '#5B3FA8', embroidery: '#2B3BCB', stitching: '#1A6DA3', weaving: '#1E7F5C', digital: '#B02A6F', foil: '#966000', dyeing: '#0F7C86', handwork: '#C2412D', yarn: '#A9542A', cad: '#1B2A6B' };
+const DYE = { mill: '#5B3FA8', embroidery: '#3340B8', stitching: '#1A6DA3', weaving: '#1E7F5C', digital: '#B02A6F', foil: '#966000', dyeing: '#0F7C86', handwork: '#C2412D', yarn: '#A9542A', cad: '#1B2A6B' };
 export const dye = (id) => DYE[id] || '#3A3F5F';
 
 export default function Swatch({ sector, className = '' }) {

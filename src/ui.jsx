@@ -28,8 +28,8 @@ export const Ic = ({ n, fill, size }) => { const I = ICONS[n]; return <I classNa
 /* The mark: two needles stand as the towers of a bridge, and one thread runs through their eyes as its cable. */
 export const Mark = ({ size = 40 }) => (
   <svg className="mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-    <rect width="64" height="64" rx="15" fill="#18227A" />
-    <path fillRule="evenodd" fill="#FFB31A" d="M20 7c2.900 0 4.200 2.700 4.200 6.500C24.200 27 22.400 46 20 58c-2.400-12-4.200-31-4.200-44.500C15.800 9.700 17.100 7 20 7zm0 4c-1 0-1.500 1.500-1.500 3.500s.5 3.500 1.500 3.500 1.500-1.500 1.500-3.500S21 11 20 11zM44 7c2.900 0 4.200 2.700 4.200 6.500C48.200 27 46.400 46 44 58c-2.400-12-4.200-31-4.200-44.500C39.800 9.700 41.100 7 44 7zm0 4c-1 0-1.500 1.500-1.500 3.500s.5 3.500 1.500 3.500 1.500-1.500 1.500-3.500S45 11 44 11z" />
+    <rect width="64" height="64" rx="15" fill="#1F63E9" />
+    <path fillRule="evenodd" fill="#FFB648" d="M20 7c2.900 0 4.200 2.700 4.200 6.500C24.200 27 22.400 46 20 58c-2.400-12-4.200-31-4.200-44.500C15.800 9.700 17.100 7 20 7zm0 4c-1 0-1.500 1.500-1.500 3.500s.5 3.500 1.500 3.500 1.500-1.500 1.500-3.500S21 11 20 11zM44 7c2.900 0 4.200 2.700 4.200 6.500C48.200 27 46.400 46 44 58c-2.400-12-4.200-31-4.200-44.500C39.800 9.700 41.100 7 44 7zm0 4c-1 0-1.500 1.500-1.500 3.500s.5 3.500 1.500 3.500 1.500-1.500 1.500-3.500S45 11 44 11z" />
     <path d="M5 34C12 30 17 24 20 14.500 25 35 39 35 44 14.500 47 24 52 30 59 34" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
     <path d="M5 44h54" stroke="#fff" strokeWidth="4.4" strokeLinecap="round" />
   </svg>
