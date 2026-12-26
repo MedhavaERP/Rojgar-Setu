@@ -7,6 +7,15 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - Ye website training aur samaj ki madad ke liye hai. Kamai ke liye nahi: koi fees nahi, koi vigyapan nahi.
 - Free (Spark) plan par hi rahe. Billing ya card malik ki manzoori ke bina kabhi na jode.
 
+## 0A. Kaam karne ka tareeka (har chat mein)
+1. **Suno:** pehle malik ki poori baat samjho.
+2. **Poocho:** jo saaf na ho, uspar sawal karo. Andaza mat lagao.
+3. **Samjhao:** apne shabdon mein batao ki kya samjha.
+4. **Ruko:** malik "go ahead" bole, tabhi action plan banao aur kaam shuru karo.
+- "Go ahead" se pehle sirf padhna, dhoondhna aur jaanchna theek hai. Code badalna, publish karna ya kharcha wala koi kaam nahi.
+- Ek kaam ka "go ahead" doosre kaam par laagu nahi hota.
+- Jawab aasaan Hinglish mein.
+
 ## 1. Brand
 - Naam: `रोज़गार सेतु`, "सेतु" indigo mein. Subtitle: `जॉब सर्च व करियर पोर्टल`.
 - **Logo** (`Mark`, file `public/logo/`): do sone ki suiyan = pul ke khambe, safed dhaaga = pul ki taar, seedhi line = raasta. Matlab: textile + setu.
@@ -99,3 +108,4 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - 2026-12-26: Malik ne Stage 1 ke liye "go" diya. Maqsad: training aur samaj ki madad. Deploy `scripts/deploy.sh` se: pehle 7 din ka test link, phir malik ke "yes" par live.
 - 2026-12-26: Live se pehle poora audit; mili galtiyan theek ki gayi. Deploy Monday ko malik karenge.
 - 2026-12-26: Naya logo, rang, font aur poora look (malik ke kehne par).
+- 2026-12-26: Kaam karne ka tareeka tay hua (section 0A). Play Store app par baat shuru; sawal pooche gaye, kaam "go ahead" ke baad.
