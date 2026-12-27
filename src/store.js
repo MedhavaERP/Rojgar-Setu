@@ -1,9 +1,11 @@
-import { SECTORS, seed } from './data.js';
+import { SECTORS, HUBS, seed, stateOf } from './data.js';
 import { STR, nameAll } from './i18n.js';
 
 export const KEY = 'rojgar-setu';
 export const DAYS = 26; // working days used for the monthly estimate
 export const isEmployer = (u) => u?.role === 'company';
+// Anyone with an account may post a job and hire for it.
+export const canPost = (u) => isEmployer(u) || isWorker(u);
 export const isWorker = (u) => u?.role === 'karigar';
 const byId = (list, id) => list.find((x) => x.id === id);
 export const user = (s, id) => byId(s.users, id);
@@ -12,7 +14,7 @@ export const me = (s) => user(s, s.me);
 
 /* ── Selectors ── */
 export const sectors = (s) => [...SECTORS, ...s.types];
-export const sector = (s, id) => byId(sectors(s), id) || { id, n: [id || '—'], skills: [] };
+export const sector = (s, id) => byId(sectors(s), id) || { id, g: 'other', n: [id || '—'], skills: [] };
 export const monthly = (x) => (x.per === 'month' ? x.wage : x.per === 'day' ? x.wage * DAYS : null);
 export const hiredCount = (s, jobId) => s.apps.filter((a) => a.job === jobId && a.status === 'hired').length;
 export const places = (s, j) => Math.max(0, j.n - hiredCount(s, j.id));
@@ -44,6 +46,9 @@ const hit = (q, words) => {
   return norm(q).split(/\s+/).filter(Boolean).every((w) => text.includes(w));
 };
 
+const placeWords = (o) => [...nameAll(o.area), ...nameAll(o.city), ...nameAll(stateOf(o))];
+// Own city first, then own state, then textile hubs, then the rest of India.
+const near = (o, u) => (u?.city && o.city === u.city ? 3 : u && stateOf(o) && stateOf(o) === stateOf(u) ? 2 : HUBS.includes(o.city) ? 1 : 0);
 const EXP = { 0: (e) => e < 1, 1: (e) => e >= 1 && e < 3, 3: (e) => e >= 3 && e < 5, 5: (e) => e >= 5 };
 
 export function findJobs(s, f = {}) {
@@ -51,16 +56,18 @@ export function findJobs(s, f = {}) {
     if (f.only) { if (!f.only.includes(j.id)) return false; } // saved and applied lists also show filled jobs
     else if (!isLive(s, j)) return false;
     if (f.by && j.by !== f.by) return false;
+    if (f.state && stateOf(j) !== f.state) return false;
     if (f.sector && j.sector !== f.sector) return false;
     if (f.type && j.type !== f.type) return false;
     if (f.urgent && !j.urgent) return false;
     if (f.exp && !EXP[f.exp](j.exp)) return false;
-    if (f.place && !hit(f.place, [...nameAll(j.area), ...nameAll(j.city)])) return false;
-    return !f.q || hit(f.q, [user(s, j.by)?.name, ...sector(s, j.sector).n, ...(STR[j.level] || []), ...(j.skills || []).flatMap(nameAll), ...nameAll(j.area), ...nameAll(j.city)]);
+    if (f.place && !hit(f.place, placeWords(j))) return false;
+    return !f.q || hit(f.q, [user(s, j.by)?.name, ...sector(s, j.sector).n, ...(sector(s, j.sector).g ? [] : STR[j.level] || []), ...(j.skills || []).flatMap(nameAll), ...placeWords(j)]);
   });
   if (f.sort === 'highest') return list.sort((a, b) => (monthly(b) ?? -1) - (monthly(a) ?? -1));
   if (f.sort === 'latest') return list.sort((a, b) => b.at - a.at);
-  return list.sort((a, b) => b.urgent - a.urgent || b.at - a.at);
+  const u = me(s);
+  return list.sort((a, b) => near(b, u) - near(a, u) || b.urgent - a.urgent || b.at - a.at);
 }
 
 // Pay range per kind of work, from the jobs that are open right now.
@@ -69,7 +76,7 @@ export function payBySector(s) {
   for (const j of findJobs(s)) { const m = monthly(j); if (m) (out[j.sector] ||= []).push(m); }
   return Object.entries(out).map(([id, xs]) => ({ id, min: Math.min(...xs), max: Math.max(...xs) })).sort((a, b) => b.max - a.max);
 }
-export const topMills = (s) => s.users.filter(isEmployer).map((u) => ({ u, open: findJobs(s, { by: u.id }).reduce((n, j) => n + places(s, j), 0) })).filter((x) => x.open).sort((a, b) => b.open - a.open);
+export const topMills = (s) => s.users.filter(canPost).map((u) => ({ u, open: findJobs(s, { by: u.id }).reduce((n, j) => n + places(s, j), 0) })).filter((x) => x.open).sort((a, b) => b.open - a.open);
 
 export function findWorkers(s, f = {}) {
   return s.users.filter((u) => {
@@ -77,7 +84,9 @@ export function findWorkers(s, f = {}) {
     if (f.city && u.city !== f.city) return false;
     if (f.sector && u.sector !== f.sector) return false;
     if (f.free && !u.available) return false;
-    return !f.q || hit(f.q, [u.name, ...u.skills.flatMap(nameAll), ...sector(s, u.sector).n, ...nameAll(u.area), ...nameAll(u.city)]);
+    if (f.state && stateOf(u) !== f.state) return false;
+    if (f.travel && !u.travel) return false;
+    return !f.q || hit(f.q, [u.name, ...u.skills.flatMap(nameAll), ...sector(s, u.sector).n, ...placeWords(u)]);
   }).sort((a, b) => b.available - a.available || (rating(s, b.id)?.avg || 0) - (rating(s, a.id)?.avg || 0));
 }
 
@@ -94,7 +103,7 @@ export const validPhone = (p) => /^[6-9]\d{9}$/.test(p);
 export const validGst = (g) => /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g);
 
 export const MAX = { wage: 1000000, n: 1000, exp: 60 };
-const okJob = (j) => j.wage > 0 && j.wage <= MAX.wage && j.n >= 1 && j.n <= MAX.n && j.exp >= 0 && j.exp <= MAX.exp;
+const okJob = (j) => j.wage > 0 && j.wage <= MAX.wage && j.n >= 1 && j.n <= MAX.n && !!j.city && j.exp >= 0 && j.exp <= MAX.exp;
 
 /* ── Reducer: every change to the app goes through here ── */
 const patch = (list, id, p) => list.map((x) => (x.id === id ? { ...x, ...p } : x));
@@ -116,11 +125,11 @@ export function reduce(s, a, now = Date.now()) {
       return next({ users: [...s.users, u], me: u.id });
     }
     case 'profile': {
-      const { name, city, area, sector: sec, exp, skills, wage, per, available, private: priv } = { ...who, ...a.p };
-      return who ? { ...s, users: patch(s.users, who.id, { name, city, area, sector: sec, exp, skills, wage, per, available, private: priv }) } : s;
+      const { name, city, state, travel, area, sector: sec, exp, skills, wage, per, available, private: priv } = { ...who, ...a.p };
+      return who ? { ...s, users: patch(s.users, who.id, { name, city, state, travel, area, sector: sec, exp, skills, wage, per, available, private: priv }) } : s;
     }
     case 'postJob': {
-      if (!isEmployer(who) || !okJob(a.job)) return s;
+      if (!canPost(who) || !okJob(a.job)) return s;
       return next({ jobs: [{ note: '', ...a.job, id: id(), by: who.id, closed: false, at: now }, ...s.jobs] });
     }
     case 'editJob': {
@@ -135,14 +144,14 @@ export function reduce(s, a, now = Date.now()) {
     }
     case 'apply': {
       const j = job(s, a.id);
-      if (!isWorker(who) || !j || !isLive(s, j)) return s;
+      if (!isWorker(who) || !j || j.by === who.id || !isLive(s, j)) return s;
       const old = s.apps.find((x) => x.job === a.id && x.worker === who.id);
       if (old) return old.status === 'withdrawn' ? { ...s, apps: patch(s.apps, old.id, { status: 'applied', at: now }) } : s;
       return next({ apps: [...s.apps, { id: id(), job: a.id, worker: who.id, status: 'applied', at: now }] });
     }
     case 'invite': {
       const j = job(s, a.job);
-      if (j?.by !== who?.id || !isLive(s, j) || s.apps.some((x) => x.job === a.job && x.worker === a.worker)) return s;
+      if (!who || j?.by !== who.id || a.worker === who.id || !isWorker(user(s, a.worker)) || !isLive(s, j) || s.apps.some((x) => x.job === a.job && x.worker === a.worker)) return s;
       return next({ apps: [...s.apps, { id: id(), job: a.job, worker: a.worker, status: 'invited', at: now }] });
     }
     case 'appStatus': {
@@ -165,7 +174,7 @@ export function reduce(s, a, now = Date.now()) {
       return next({ reviews: [...s.reviews, { id: id(), app: a.app, from: who.id, to, stars: a.stars, text: (a.text || '').trim(), at: now }] });
     }
     case 'askContact':
-      if (!isEmployer(who) || s.contacts.some((c) => c.from === who.id && c.to === a.id)) return s;
+      if (!canPost(who) || a.id === who.id || s.contacts.some((c) => c.from === who.id && c.to === a.id)) return s;
       return next({ contacts: [...s.contacts, { id: id(), from: who.id, to: a.id, status: 'pending', at: now }] });
     case 'answerContact': return who && byId(s.contacts, a.id)?.to === who.id && ['accepted', 'declined'].includes(a.status) ? { ...s, contacts: patch(s.contacts, a.id, { status: a.status }) } : s;
     case 'report':
@@ -182,7 +191,7 @@ export function reduce(s, a, now = Date.now()) {
       const q = byId(s.typeRequests, a.id);
       if (q?.status !== 'pending') return s;
       const dupe = sectors(s).some((x) => x.n.some((n) => n && norm(n) === norm(q.text)));
-      const types = a.ok && !dupe ? [...s.types, { id: 't-' + q.id, n: [q.text], skills: [] }] : s.types;
+      const types = a.ok && !dupe ? [...s.types, { id: 't-' + q.id, g: 'other', n: [q.text], skills: [] }] : s.types;
       return { ...s, types, typeRequests: patch(s.typeRequests, a.id, { status: a.ok ? 'approved' : 'rejected' }) };
     }
     case 'suspend': return a.id === 'admin' ? s : { ...s, users: patch(s.users, a.id, { suspended: a.on }), reports: a.on ? closeReports(s, a.id) : s.reports };
@@ -258,8 +267,18 @@ export function exportCSV(s, role) {
 }
 
 /* ── Storage ── */
+const LISTS = ['users', 'jobs', 'apps', 'reviews', 'contacts', 'reports', 'types', 'typeRequests'];
 export function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.v === 2 && ['users', 'jobs', 'apps', 'reviews', 'contacts', 'reports', 'types', 'typeRequests'].every((k) => Array.isArray(s[k])) && s.saved && s.users.some((u) => u.role === 'admin')) return s; } catch { /* blocked or damaged: start fresh */ }
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    const whole = LISTS.every((k) => Array.isArray(s?.[k])) && s.saved && s.users.some((u) => u.role === 'admin');
+    if (whole && s.v === 3) return s;
+    // Version 2 had fewer sample jobs. Keep everything the person saved and add the new samples.
+    if (whole && s.v === 2) {
+      const fresh = seed(), add = (k) => [...s[k], ...fresh[k].filter((x) => !s[k].some((y) => y.id === x.id))];
+      return { ...s, v: 3, users: add('users'), jobs: add('jobs') };
+    }
+  } catch { /* blocked or damaged: start fresh */ }
   return seed();
 }
 export function persist(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: keep working in memory */ } }

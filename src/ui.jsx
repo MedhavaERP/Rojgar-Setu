@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { t as tr, money, LOCALE, pick, ago, nameIn, spoken, isRtl } from './i18n.js';
-import { sector, monthly, rating, user, places } from './store.js';
-import { PLACES } from './data.js';
+import { sector, sectors, monthly, rating, user, places } from './store.js';
+import { PLACES, HUBS, CITIES, GROUPS, SECTORS, stateOf } from './data.js';
 import { dye } from './Swatch.jsx';
 import { Users, Store, Factory, Inbox, Flag, BadgeCheck, Layers, Upload, Zap, Globe, Settings, UserRound, BriefcaseBusiness, Plus, Wallet, MapPin, Clock, Search, ShieldCheck, MessageCircle, HandCoins, Scale, Pencil, Phone, Lock, Languages, TriangleAlert, CircleCheck, Info, Smartphone, Square, Volume2, Mic as MicIcon, X, Bookmark, Check, Star, ArrowLeft, ArrowRight, House, CalendarDays, Timer, FileText, SlidersHorizontal, LogOut } from 'lucide-react';
 
@@ -13,9 +13,9 @@ export function useApp() {
   const secName = (id) => pick(sector(x.s, id).n, lang);
   return {
     ...x, lang, t, secName,
-    title: (j, l = lang) => `${j.sector === 'cad' && j.level === 'designer' ? 'CAD' : pick(sector(x.s, j.sector).n, l)} ${tr(l, j.level)}`, // not "CAD design designer"
+    title: (j, l = lang) => sector(x.s, j.sector).g ? pick(sector(x.s, j.sector).n, l) : `${j.sector === 'cad' && j.level === 'designer' ? 'CAD' : pick(sector(x.s, j.sector).n, l)} ${tr(l, j.level)}`, // not "CAD design designer"
     speaks: (w) => w.langs.map((n) => spoken(lang, n)).join(', '),
-    where: (o) => [nameIn(lang, o.area), nameIn(lang, o.city)].filter(Boolean).join(', '),
+    where: (o) => [nameIn(lang, o.area), nameIn(lang, o.city), o.area ? '' : nameIn(lang, stateOf(o))].filter((v, i, a) => v && a.indexOf(v) === i).join(', '),
     skill: (x_) => nameIn(lang, x_),
     when: (ts) => ago(lang, ts),
     needs: (j) => (j.exp ? `${j.exp}+ ${t('years')}` : t('fresher')),
@@ -37,7 +37,7 @@ export const Mark = ({ size = 40 }) => (
 export const Brand = ({ size, onClick }) => (
   <button type="button" className="brand" onClick={onClick} lang="hi"><Mark size={size} /><span><b>रोज़गार <i>सेतु</i></b><small>जॉब सर्च व करियर पोर्टल</small></span></button>
 );
-export const Mono = ({ u }) => <span className="mono" style={{ background: dye(u.sector) }} aria-hidden="true">{u.name.replace(/^(Md\.|Shree)\s+/, '').split(/\s+/).slice(0, 2).map((w) => [...w][0]).join('')}</span>;
+export const Mono = ({ u }) => <span className="mono" style={{ background: dye(SECTORS.find((x) => x.id === u.sector)?.g || u.sector) }} aria-hidden="true">{u.name.replace(/^(Md\.|Shree)\s+/, '').split(/\s+/).slice(0, 2).map((w) => [...w][0]).join('')}</span>;
 
 export const Btn = ({ kind = 'outline', ...p }) => <button type="button" className={`btn ${kind}`} {...p} />;
 export const Tag = ({ tone = '', children }) => <span className={`tag ${tone}`}>{children}</span>;
@@ -77,9 +77,31 @@ export const Field = ({ label, error, children }) => <label className="field"><s
 export const Group = ({ label, error, children }) => <fieldset className="field"><legend>{label}</legend><div className="chips">{children}</div>{error && <em role="alert">{error}</em>}</fieldset>;
 export const onEnter = (fn) => (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); fn(); } };
 
-export function CitySelect({ value, onChange }) {
+/* A place: textile hubs first, then every state, then a box for a village or PIN code that is not listed. */
+export function PlaceSelect({ f, setF, error }) {
   const { t, lang } = useApp();
-  return <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('city')}>{Object.entries(PLACES).map(([st, cs]) => <optgroup key={st} label={nameIn(lang, st)}>{cs.map((c) => <option key={c} value={c}>{nameIn(lang, c)}</option>)}</optgroup>)}</select>;
+  const [typing, setTyping] = useState(!!f.city && !CITIES.includes(f.city));
+  const list = (cs) => cs.map((c) => <option key={c} value={c}>{nameIn(lang, c)}</option>);
+  const change = (v) => { setTyping(v === '?'); setF((x) => ({ ...x, city: v === '?' ? '' : v, state: '', area: '' })); };
+  return <>
+    <Field label={t('city')} error={error}><select id="city" value={typing ? '?' : f.city} onChange={(e) => change(e.target.value)}>
+      <option value="">{t('choosePlace')}</option><option value="?">{t('otherPlace')}</option>
+      <optgroup label={`★ ${t('suratLocations')}`}>{list(HUBS)}</optgroup>
+      {Object.entries(PLACES).map(([st, cs]) => <optgroup key={st} label={nameIn(lang, st)}>{list(cs.filter((c) => !HUBS.includes(c)))}</optgroup>).filter((g) => g.props.children.length)}
+    </select></Field>
+    {typing && <><Field label={t('placeName')}><input id="city-name" maxLength={50} value={f.city} onChange={(e) => setF((x) => ({ ...x, city: e.target.value }))} /></Field>
+      <Field label={t('state')}><StateSelect id="state" value={f.state || ''} onChange={(state) => setF((x) => ({ ...x, state }))} /></Field></>}
+  </>;
+}
+export function StateSelect({ value, onChange, any, id, count }) {
+  const { t, lang } = useApp();
+  return <select id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('state')}><option value="">{any ? t('allIndia') : '—'}</option>{Object.keys(PLACES).map((st) => <option key={st} value={st}>{nameIn(lang, st)}{count ? ` (${count(st)})` : ''}</option>)}</select>;
+}
+// Every kind of work, textile first.
+export function WorkOptions({ only }) {
+  const { s, t, secName } = useApp();
+  const all = sectors(s).filter((x) => !only || only(x));
+  return [undefined, ...GROUPS].map((g) => [g, all.filter((x) => x.g === g)]).filter(([, l]) => l.length).map(([g, l]) => <optgroup key={g || 'tex'} label={t('g_' + (g || 'tex'))}>{l.map((x) => <option key={x.id} value={x.id}>{secName(x.id)}</option>)}</optgroup>);
 }
 export function WageInput({ f, set, id }) {
   const { t } = useApp();

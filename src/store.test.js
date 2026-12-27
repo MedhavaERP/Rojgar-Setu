@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { STR, LANGS, ago, pick, t, nameIn, nameAll, spoken } from './i18n.js';
-import { SECTORS, seed, PLACES, CITIES, AREAS } from './data.js';
-import { reduce, findJobs, findWorkers, rating, canSeePhone, job, jobState, flagged, checkImport, exportCSV, parseCSV, monthly, sectors, sector, me, validGst, payBySector, topMills } from './store.js';
+import { SECTORS, seed, PLACES, CITIES, AREAS, HUBS, GROUPS, stateOf } from './data.js';
+import { reduce, findJobs, findWorkers, rating, canSeePhone, job, jobState, flagged, checkImport, exportCSV, parseCSV, monthly, sectors, sector, me, validGst, payBySector, topMills, load, KEY } from './store.js';
 
 const run = (s, ...acts) => acts.reduce((x, a) => reduce(x, a), s);
 const as = (id, s = seed()) => run(s, { type: 'login', id });
@@ -130,8 +130,8 @@ describe('found in the audit', () => {
   it('every place and job title can be searched in every language', () => {
     const s = seed();
     for (const { code } of LANGS) for (const j of findJobs(s)) {
-      expect(findJobs(s, { place: nameIn(code, j.area || j.city) }), code + j.id).toContain(j);
-      expect(findJobs(s, { q: `${pick(sector(s, j.sector).n, code)} ${t(code, j.level)}` }), code + j.id).toContain(j);
+      expect(findJobs(s, { place: nameIn(code, j.city) }), code + j.id).toContain(j);
+      expect(findJobs(s, { q: pick(sector(s, j.sector).n, code) + (sector(s, j.sector).g ? '' : ` ${t(code, j.level)}`) }), code + j.id).toContain(j);
     }
   });
   it('a suspended account that is still logged in can do nothing', () => {
@@ -147,6 +147,51 @@ describe('found in the audit', () => {
   });
 });
 
+describe('all of India, every kind of work', () => {
+  it('covers every state and union territory, with hubs that exist', () => {
+    expect(Object.keys(PLACES)).toHaveLength(36);
+    expect(new Set(CITIES).size).toBe(CITIES.length);
+    for (const h of HUBS) expect(CITIES, h).toContain(h);
+    expect(stateOf({ city: 'Ludhiana' })).toBe('Punjab');
+    expect(stateOf({ city: '843302', state: 'Bihar' })).toBe('Bihar');
+    for (const x of SECTORS) if (x.g) expect(GROUPS, x.id).toContain(x.g);
+    expect(new Set(SECTORS.map((x) => x.id)).size).toBe(SECTORS.length);
+  });
+  it('finds work by state, in any language, and for a village that is not listed', () => {
+    expect(findJobs(seed(), { place: 'पंजाब' }).map((j) => j.id)).toEqual(['j11']);
+    const s = run(as('e1'), { type: 'postJob', job: { ...J, sector: 'plumber', city: 'Jhanjharpur', state: 'Bihar', area: '' } });
+    expect(findJobs(s, { state: 'Bihar' }).map((j) => j.city)).toEqual(['Jhanjharpur']);
+    expect(run(s, { type: 'postJob', job: { ...J, city: '' } })).toBe(s);
+  });
+  it('shows own city first, then own state, then textile hubs, then the rest', () => {
+    const rank = findJobs(as('w8')).map((j) => j.city);
+    expect(rank[0]).toBe('Ludhiana');
+    expect(HUBS).toContain(rank[1]);
+    expect(HUBS).not.toContain(rank.at(-1));
+  });
+  it('lets a karigar post and hire, but not apply to or hire themself', () => {
+    let s = run(as('w1'), { type: 'postJob', job: J });
+    const id = s.jobs[0].id;
+    expect(s.jobs[0].by).toBe('w1');
+    expect(run(s, { type: 'apply', id })).toBe(s);
+    expect(run(s, { type: 'invite', job: id, worker: 'w1' })).toBe(s);
+    expect(run(s, { type: 'askContact', id: 'w1' })).toBe(s);
+    s = run(s, { type: 'login', id: 'w7' }, { type: 'apply', id }, { type: 'login', id: 'w1' });
+    s = run(s, { type: 'appStatus', id: s.apps.at(-1).id, status: 'hired' });
+    expect(jobState(s, job(s, id))).toBe('filled');
+    expect(run(s, { type: 'login', id: 'w7' }, { type: 'review', app: s.apps.at(-1).id, stars: 5 }).reviews.at(-1).to).toBe('w1');
+  });
+  it('keeps what people saved in the earlier version', () => {
+    const old = { ...seed(), v: 2 };
+    old.jobs = [{ ...J, id: 'n1001', by: 'e1', at: 1 }, ...old.jobs.filter((j) => +j.id.slice(1) <= 10)];
+    globalThis.localStorage = { getItem: (k) => (k === KEY ? JSON.stringify(old) : null) };
+    const s = load();
+    delete globalThis.localStorage;
+    expect(s.v).toBe(3);
+    expect(s.jobs.map((j) => j.id)).toEqual(expect.arrayContaining(['n1001', 'j1', 'j20']));
+  });
+});
+
 describe('csv', () => {
   it('imports good rows and explains bad ones', () => {
     const { good, bad } = checkImport(seed(), 'name,phone,sector,city,wage\n"Rao, Anil",9000000001,embroidery,Surat,"1,200"\nX,,rockets,Surat,1\nY,123,mill,Surat,1\nZ,9000000001,mill,Surat,1', 'karigar');
@@ -156,6 +201,6 @@ describe('csv', () => {
   it('round-trips and defuses spreadsheet formulas', () => {
     const s = run(as('admin'), { type: 'import', rows: [{ name: '=1+1', role: 'karigar', sector: 'mill', city: 'Surat' }] });
     expect(exportCSV(s, 'karigar')).toContain("'=1+1");
-    expect(parseCSV(exportCSV(s, 'karigar'))).toHaveLength(9);
+    expect(parseCSV(exportCSV(s, 'karigar'))).toHaveLength(13);
   });
 });

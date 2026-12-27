@@ -2,6 +2,7 @@ import Swatch from './Swatch.jsx';
 import { SECTORS } from './data.js';
 
 // The picture on the home page: needles as towers, thread as cables, and cloth as the road.
+const CLOTHS = SECTORS.slice(0, 10);
 const A = 120, B = 420, W = 540, TOP = 54, DECK = 400;
 const sag = (x) => (x < A ? TOP + (DECK - TOP) * ((A - x) / A) ** 1.5 : x > B ? TOP + (DECK - TOP) * ((x - B) / (W - B)) ** 1.5 : TOP + 270 * (1 - ((x - (A + B) / 2) / ((B - A) / 2)) ** 2));
 const xs = Array.from({ length: W / 10 + 1 }, (_, i) => i * 10);
@@ -16,7 +17,7 @@ export default function Bridge() {
         <Needle x={A} /><Needle x={B} />
         <path className="thread" pathLength="1" d={cable} fill="none" stroke="#1F63E9" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <div className="road">{[...SECTORS, ...SECTORS].map((s, i) => <Swatch key={i} sector={s} />)}</div>
+      <div className="road">{[...CLOTHS, ...CLOTHS].map((s, i) => <Swatch key={i} sector={s} />)}</div>
     </div>
   );
 }

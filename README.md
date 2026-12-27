@@ -1,6 +1,6 @@
 # Rojgar Setu · रोज़गार सेतु
 
-Textile job app for karigars and employers, in eighteen languages. Project rules: [docs/RULE_BOOK.md](docs/RULE_BOOK.md).
+Job portal for textile and every other kind of work across India, in eighteen languages. Project rules: [docs/RULE_BOOK.md](docs/RULE_BOOK.md).
 
 ## Run it
 

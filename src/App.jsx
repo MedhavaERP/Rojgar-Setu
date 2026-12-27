@@ -58,9 +58,10 @@ export default function App() {
 function Portal() {
   const { s, act, u, t, tab, visit, go, f, setF, show, open, toast } = useApp();
   const urgent = tab === 'jobs' && f.urgent;
+  const newApps = u ? s.apps.filter((a) => a.status === 'applied' && job(s, a.job)?.by === u.id).length : 0;
   const alerts = !u ? 0 : isWorker(u)
-    ? s.apps.filter((a) => a.worker === u.id && a.status === 'invited').length + s.contacts.filter((c) => c.to === u.id && c.status === 'pending').length
-    : s.apps.filter((a) => a.status === 'applied' && job(s, a.job)?.by === u.id).length;
+    ? newApps + s.apps.filter((a) => a.worker === u.id && a.status === 'invited').length + s.contacts.filter((c) => c.to === u.id && c.status === 'pending').length
+    : newApps;
   const admin = () => open({ k: 'auth', tab: 'admin' });
   const count = findWorkers(s).length;
   return (

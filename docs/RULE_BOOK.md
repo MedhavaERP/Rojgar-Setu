@@ -54,11 +54,19 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - Admin console sirf English mein hai.
 - Live se pehle har bhasha ko us bhasha ka jaankar padhe. Spelling seedha `names.js` ya `text.js` mein theek ho sakti hai.
 
+## 4A. Poora India, har kaam
+- 28 rajya aur 8 kendra shasit pradesh. Shahar ki har list mein pehle textile hub (`HUBS`), phir rajya ke hisaab se baaki. Jo list mein nahi, wo khud likh sake (shahar, gaon, pincode + rajya).
+- Kisi ek shahar ya rajya ka naam website ke mukhya text mein nahi.
+- Kaam 57 tarah ke: textile hamesha sabse upar, baaki 8 group mein (`GROUPS`). Textile ka apna kapda pattern, baaki ka icon.
+- Textile ke bahar ke kaam mein helper/master jaisa level nahi.
+- Kaam ki list ka kram: apna shahar, apna rajya, textile hub, phir baaki India. Bina login ke hub pehle.
+- **Koi bhi account post kar sakta hai**, karigar bhi. Apne hi kaam par arzi ya khud ko hire nahi.
+
 ## 5. Kaam ke niyam
 - Saare niyam `src/store.js` ke `reduce` mein hain. Screen se seedha data mat badlo.
 - Button wahi dikhao jo sach mein kaam kare. "Ho gaya" tabhi likho jab ho gaya ho.
 - Apply, save, post, offer aur report ke liye login zaroori. Dekhna sabke liye khula.
-- Sirf mil apne kaam par hire kar sakti hai. Ek kaam par ek karigar ki ek hi arzi.
+- Hire wahi kare jisne kaam post kiya. Ek kaam par ek karigar ki ek hi arzi.
 - Raay sirf hire hone ke baad, dono taraf se ek-ek baar.
 - Jagah bharte hi kaam list se hat jaye.
 - Roz ki dihadi ko 26 din se guna karke mahine ka andaza dikhao; sort bhi isi se. Per-piece ka andaza mat lagao.
@@ -120,6 +128,7 @@ Aadhaar: aapki original Rule Book (Antigravity package). Jo badla hai, wo sectio
 - 2026-12-26: Maithili, Rajasthani, Konkani aur Santali (beta) jodi, kul 18.
 - 2026-12-26: Marathi header laptop par bahar nikalta tha, theek kiya. Header badalne par sabhi 18 bhashaon mein 360 se 1440px dekho.
 - 2026-12-26: Gehra neel hataya. Malik ne halka aasmani rang chuna (option A); logo aur icon bhi usi mein.
+- 2026-12-26: Poora India (36 rajya/pradesh, 198 shahar, hub upar), har tarah ka kaam (57), aur koi bhi post kar sake.
 
 ## 11. Action plan: Stage 2 aur Play Store
 Har charan ke ant mein **ruko**: malik ka "go ahead" mile tabhi agla charan. Abhi sirf plan likha hai, kuchh bana nahi hai.

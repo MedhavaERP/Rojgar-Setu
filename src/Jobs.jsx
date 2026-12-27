@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { useApp, Ic, Btn, Tag, Chip, Stars, Verified, Wage, Empty, Mic, useJobText, waLink, onEnter } from './ui.jsx';
+import { useApp, Ic, Btn, Tag, Chip, Stars, Verified, Wage, Empty, Mic, StateSelect, WorkOptions, useJobText, waLink, onEnter } from './ui.jsx';
 import { findJobs, findWorkers, payBySector, topMills, sectors, sector, user, job, places, jobState, isLive, isWorker, isEmployer, monthly } from './store.js';
-import { TYPES } from './data.js';
+import { TYPES, HUBS, GROUPS, stateOf } from './data.js';
 import Swatch from './Swatch.jsx';
 import Bridge from './Bridge.jsx';
 import { money, nameIn, nameAll } from './i18n.js';
 
-export const blank = { q: '', exp: '', place: '', sector: '', type: '', urgent: false, by: '', sort: 'relevance', view: 'all' };
+export const blank = { q: '', exp: '', place: '', state: '', sector: '', type: '', urgent: false, by: '', sort: 'relevance', view: 'all' };
 
 export const Status = ({ of }) => { const { t } = useApp(); const no = ['rejected', 'declined', 'withdrawn'].includes(of); return <Tag tone={no ? '' : 'good'}>{no ? '' : <Ic n="Check" />}{t(of)}</Tag>; };
 
@@ -25,13 +25,13 @@ export function JobCard({ j, children }) {
           <p className="co"><b>{boss.name}</b> <Verified u={boss} /> <Stars id={boss.id} /></p>
         </div>
         {j.urgent && <Tag tone="hot"><Ic n="Zap" /> {t('urgent')}</Tag>}
-        {!isEmployer(u) && <button type="button" className={`star ${saved ? 'on' : ''}`} aria-pressed={!!saved} aria-label={t('saveJob')} title={t('saveJob')} onClick={() => { if (!u) return open({ k: 'auth', tab: 'worker', then: { type: 'save', id: j.id } }); act({ type: 'save', id: j.id }); toast(t(saved ? 'unsaved' : 'saved')); }}><Ic n="Bookmark" fill={saved} /></button>}
+        {!isEmployer(u) && j.by !== u?.id && <button type="button" className={`star ${saved ? 'on' : ''}`} aria-pressed={!!saved} aria-label={t('saveJob')} title={t('saveJob')} onClick={() => { if (!u) return open({ k: 'auth', tab: 'worker', then: { type: 'save', id: j.id } }); act({ type: 'save', id: j.id }); toast(t(saved ? 'unsaved' : 'saved')); }}><Ic n="Bookmark" fill={saved} /></button>}
       </div>
       <div className="facts"><Wage x={j} /><span><Ic n="BriefcaseBusiness" /> {needs(j)}</span><span><Ic n="MapPin" /> {where(j)}</span></div>
       <div className="chips small"><Tag tone="blue">{t(j.type)}</Tag>{j.perks.slice(0, 3).map((p) => <Tag key={p} tone="good">{t(p)}</Tag>)}{(j.skills || []).map((x) => <Tag key={x}>{skill(x)}</Tag>)}</div>
       <div className="foot">
         <span><Ic n="Clock" /> {when(j.at)} • <Ic n="Users" /> {state === 'open' ? t('left', { x: places(s, j) }) : t(state)}</span>
-        {children || (isEmployer(u) ? <Btn onClick={() => open({ k: 'job', id: j.id })}>{t('viewDetails')}</Btn>
+        {children || (isEmployer(u) || j.by === u?.id ? <Btn onClick={() => open({ k: 'job', id: j.id })}>{t('viewDetails')}</Btn>
           : app && app.status !== 'withdrawn' ? <Status of={app.status} />
           : isLive(s, j) ? <Btn kind="primary" onClick={apply}>{t('applyNow')}</Btn> : null)}
       </div>
@@ -60,21 +60,28 @@ function Hero({ n }) {
   );
 }
 
+// Textile hubs that have open jobs right now.
+export const liveHubs = (live) => HUBS.filter((h) => live.some((j) => j.city === h));
+
 function Filters() {
   const { s, u, t, f, setF, secName, lang } = useApp();
   const live = findJobs(s);
   const set = (p) => setF({ ...f, ...p });
   const flip = (k, v) => set({ [k]: f[k] === v ? '' : v });
-  const hubs = [...new Set(live.map((j) => j.area || j.city))];
+  const hubs = liveHubs(live);
+  const row = (x) => <label key={x.id} className="check"><input type="checkbox" checked={f.sector === x.id} onChange={() => flip('sector', x.id)} /><Swatch sector={x} className="mini" /> {secName(x.id)}<i>{live.filter((j) => j.sector === x.id).length}</i></label>;
   const mine = u ? { saved: s.saved[u.id] || [], applied: s.apps.filter((a) => a.worker === u.id && a.status !== 'withdrawn').map((a) => a.job) } : { saved: [], applied: [] };
   return (
     <>
       <div className="views">{[['all', t('all'), live.length], ['saved', t('saved'), mine.saved.length], ['applied', t('applied'), mine.applied.length]].map(([k, l, c]) => <button key={k} type="button" aria-pressed={f.view === k} onClick={() => set({ view: k })}>{l} ({c})</button>)}</div>
       <label className="urgent-box"><span><b><Ic n="Zap" /> {t('todaysUrgent')}</b>{t('urgentSub')}</span><input type="checkbox" role="switch" checked={f.urgent} onChange={(e) => set({ urgent: e.target.checked })} /></label>
+      <h3>{t('state')}</h3>
+      <StateSelect any id="f-state" value={f.state} onChange={(state) => set({ state })} count={(st) => live.filter((j) => stateOf(j) === st).length} />
       <h3>{t('workMode')}</h3>
       {TYPES.map(([k]) => <label key={k} className="check"><input type="checkbox" checked={f.type === k} onChange={() => flip('type', k)} />{t(k)}<i>{live.filter((j) => j.type === k).length}</i></label>)}
       <h3>{t('department')}</h3>
-      {sectors(s).map((x) => <label key={x.id} className="check"><input type="checkbox" checked={f.sector === x.id} onChange={() => flip('sector', x.id)} /><Swatch sector={x} className="mini" /> {secName(x.id)}<i>{live.filter((j) => j.sector === x.id).length}</i></label>)}
+      {sectors(s).filter((x) => !x.g).map(row)}
+      {GROUPS.map((g) => [g, sectors(s).filter((x) => x.g === g)]).filter(([, l]) => l.length).map(([g, l]) => <details key={g} className="group" open={l.some((x) => x.id === f.sector) || undefined}><summary>{t('g_' + g)}<i>{live.filter((j) => l.some((x) => x.id === j.sector)).length}</i></summary>{l.map(row)}</details>)}
       <h3>{t('suratLocations')}</h3>
       <div className="chips small">{hubs.map((h) => <Chip key={h} on={nameAll(h).includes(f.place) || f.place === nameIn(lang, h)} onClick={() => flip('place', nameIn(lang, h))}>{nameIn(lang, h)}</Chip>)}</div>
       <Btn onClick={() => setF(blank)}>{t('clearAll')}</Btn>
@@ -90,7 +97,7 @@ export function JobsPage() {
   const mills = topMills(s), pay = payBySector(s);
   const all = pay.flatMap((p) => [p.min, p.max]);
   const k = (n) => '₹' + Math.round(n / 1000) + 'k';
-  const stats = [[<Ic n="BriefcaseBusiness" />, live.length, 'navJobs'], [<Ic n="Factory" />, s.users.filter((x) => isEmployer(x) && !x.suspended).length, 'statMills'], [<Ic n="Users" />, findWorkers(s).length, 'statWorkers'], [<Ic n="Wallet" />, all.length ? `${k(Math.min(...all))} - ${k(Math.max(...all))}` : '-', 'statPay']];
+  const stats = [[<Ic n="BriefcaseBusiness" />, live.length, 'navJobs'], [<Ic n="Factory" />, s.users.filter((x) => !x.suspended && (isEmployer(x) || s.jobs.some((j) => j.by === x.id))).length, 'statMills'], [<Ic n="Users" />, findWorkers(s).length, 'statWorkers'], [<Ic n="Wallet" />, all.length ? `${k(Math.min(...all))} - ${k(Math.max(...all))}` : '-', 'statPay']];
   const [wa, setWa] = useState('');
   const text = useJobText();
   const waJobs = findJobs(s, { sector: wa }).slice(0, 8);
@@ -116,7 +123,7 @@ export function JobsPage() {
             <button type="button" className="ask" onClick={() => open(u ? { k: 'askType' } : { k: 'auth', tab: 'worker', next: { k: 'askType' } })}><b>{t('newType')}</b> {t('newTypeSub')}</button>
           </div>
           <aside className="right-side" aria-label={t('salaryInsights')}>
-            <div className="panel"><h2><Ic n="Wallet" /> {t('salaryInsights')}</h2><p className="hint">{t('wageBasis')}</p>{pay.map((p) => <p key={p.id} className="pay"><span>{secName(p.id)}</span><b>{p.min === p.max ? money(p.min) : `${money(p.min)} - ${money(p.max)}`}</b><small>/ {t('month')}</small></p>)}</div>
+            <div className="panel"><h2><Ic n="Wallet" /> {t('salaryInsights')}</h2><p className="hint">{t('wageBasis')}</p>{pay.slice(0, 9).map((p) => <p key={p.id} className="pay"><span>{secName(p.id)}</span><b>{p.min === p.max ? money(p.min) : `${money(p.min)} - ${money(p.max)}`}</b><small>/ {t('month')}</small></p>)}</div>
             <div className="panel ff"><h2><Ic n="Zap" /> {t('fastforwardTitle')}</h2><p>{t('waTitle')}</p><Btn kind="primary" onClick={() => document.getElementById('wa')?.scrollIntoView({ block: 'center' })}>WhatsApp</Btn></div>
             <div className="panel safe"><span><Ic n="ShieldCheck" /> </span><h2>{t('free')}</h2><p>{t('safety')}</p></div>
           </aside>
@@ -125,7 +132,7 @@ export function JobsPage() {
 
       <section className="strip" id="wa"><div className="box">
         <div><p className="badge"><Ic n="Zap" /> {t('fastforwardTitle')}</p><h2>{t('waTitle')}</h2><p>{t('waSub')}</p></div>
-        <div className="panel"><label className="field"><span>{t('work')}</span><select id="wa-work" value={wa} onChange={(e) => setWa(e.target.value)}><option value="">{t('all')} ({live.length})</option>{sectors(s).filter((x) => live.some((j) => j.sector === x.id)).map((x) => <option key={x.id} value={x.id}>{secName(x.id)}</option>)}</select></label>
+        <div className="panel"><label className="field"><span>{t('work')}</span><select id="wa-work" value={wa} onChange={(e) => setWa(e.target.value)}><option value="">{t('all')} ({live.length})</option><WorkOptions only={(x) => live.some((j) => j.sector === x.id)} /></select></label>
           <a className="btn wa" href={waLink(waText)} target="_blank" rel="noreferrer"><Ic n="MessageCircle" /> {t('waBtn')}</a></div>
       </div></section>
 
